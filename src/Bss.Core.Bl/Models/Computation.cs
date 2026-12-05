@@ -6,6 +6,12 @@ namespace Bss.Core.Bl.Models;
 
 public class Computation
 {
+    // For EF Core: it uses the constructor with the fewest parameters, and rows saved before names were checked
+    // (ComputationName) must still load. Every other path goes through the checked constructors below.
+    private Computation()
+    {
+    }
+
     public Computation(
         string name,
         ComputationType type,
@@ -13,7 +19,7 @@ public class Computation
         Guid createdBy,
         bool disabled)
         => (Name, Type, Engine, CreatedBy, CreatedAt, UpdatedAt, Disabled, Availability)
-        = (name, type, engine, createdBy, DateTime.UtcNow, DateTime.UtcNow, disabled, GetAvailability(type, null));
+        = (ComputationName.EnsureValid(name), type, engine, createdBy, DateTime.UtcNow, DateTime.UtcNow, disabled, GetAvailability(type, null));
 
     public Computation(
         string name,
@@ -23,7 +29,7 @@ public class Computation
         bool disabled,
         ComputationAvailability? availability)
         => (Name, Type, Engine, CreatedBy, CreatedAt, UpdatedAt, Disabled, Availability)
-        = (name, type, engine, createdBy, DateTime.UtcNow, DateTime.UtcNow, disabled, GetAvailability(type, availability));
+        = (ComputationName.EnsureValid(name), type, engine, createdBy, DateTime.UtcNow, DateTime.UtcNow, disabled, GetAvailability(type, availability));
 
     public Guid Id { get; init; }
 
@@ -58,7 +64,7 @@ public class Computation
         bool disabled,
         ComputationAvailability? availability)
         => (Type, Engine, Name, Disabled, UpdatedAt, Availability)
-        = (type, engine, name, disabled, DateTime.UtcNow, GetAvailability(type, availability));
+        = (type, engine, ComputationName.EnsureValid(name), disabled, DateTime.UtcNow, GetAvailability(type, availability));
 
     public async Task SetFormula(
         string formula,

@@ -1,6 +1,7 @@
 ﻿using Bss.Core.Bl.Data;
 using Bss.Core.Bl.Models;
 using Bss.Core.Bl.Services.ComputationAnalyzers;
+using Bss.Core.Bl.Services.Js;
 using Bss.Infrastructure.Errors.Abstractions;
 using Jint;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,9 @@ namespace Bss.Core.Admin.Services.ComputationAnalyzers;
 
 public partial class JsComputationAnalyzer(ICoreDbContext dbContext) : IComputationAnalyzer
 {
-    private readonly Engine _testEngine = new();
+    // The check runs the formula source (an immediately invoked function would run here), so it gets the same
+    // limits as the evaluation engine.
+    private readonly Engine _testEngine = new(options => options.ApplyLimits());
 
     public async Task EnsureValid(Computation computation)
     {
