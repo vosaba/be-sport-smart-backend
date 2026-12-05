@@ -27,9 +27,27 @@ public class Application
         catch (Exception ex)
         {
             Console.WriteLine(JsonConvert.SerializeObject(ex));
+
+            // Under tests the host runs inside the test process: exiting would end the whole test run
+            // without a message, so the error is passed on to the test instead.
+            if (IsTestingEnvironment())
+            {
+                throw;
+            }
+
             Environment.Exit(-1995);
         }
     }
+
+    private const string TestingEnvironmentName = "Testing";
+
+    // Read from the environment variables, not the host: the host may not have been built yet.
+    private static bool IsTestingEnvironment()
+        => string.Equals(
+            Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+                ?? Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT"),
+            TestingEnvironmentName,
+            StringComparison.OrdinalIgnoreCase);
 
     internal static WebApplicationBuilder CreateHostBuilder(string[] args, params Type[] modules)
     {

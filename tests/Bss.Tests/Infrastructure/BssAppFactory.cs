@@ -1,0 +1,151 @@
+using Bss.Dal.Migrations.Jobs;
+using Bss.Infrastructure.Jobs;
+using Bss.Infrastructure.Jobs.Abstractions;
+using Bss.Infrastructure.Jobs.Configurations;
+using Hangfire;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+using SendGrid;
+
+namespace Bss.Tests.Infrastructure;
+
+/// <summary>
+/// The whole backend (Program and every module) in memory, against its own databases on `db-test`.
+///
+/// Traps it handles:
+/// - Application.Run calls Environment.Exit on a startup error; under ASPNETCORE_ENVIRONMENT=Testing it
+///   rethrows instead (set here too, for runs outside the compose service).
+/// - Startup work (migrations, super admin, caches, engine refresh) runs as Hangfire jobs in the background.
+///   Here Hangfire triggers nothing; <see cref="InitializeAsync"/> runs the same startup jobs in the same order,
+///   and jobs triggered later by events run inline (<see cref="InlineJobRunner"/>).
+/// - Hangfire keeps global static state: one factory per test collection, and collections never run in
+///   parallel (see AssemblyInfo.cs).
+/// - The Identity cookie is Secure: clients use https://localhost (<see cref="CreateHttpsClient"/>).
+/// - Test settings live here, in memory: never in a *.config.json file (the app loads every one it finds).
+/// </summary>
+public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    public const string TestingEnvironment = "Testing";
+
+    /// <summary>An origin the tests add to the CORS allow-list.</summary>
+    public const string AllowedTestOrigin = "https://app.bss.test";
+
+    static BssAppFactory()
+    {
+        Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", TestingEnvironment);
+    }
+
+    public BssAppFactory()
+        : this("app")
+    {
+    }
+
+    protected BssAppFactory(string databaseName)
+    {
+        Database = new TestDatabase(databaseName);
+    }
+
+    public TestDatabase Database { get; }
+
+    public InlineJobRunner Jobs => Services.GetRequiredService<InlineJobRunner>();
+
+    public CapturingSendGridClient Email => Services.GetRequiredService<CapturingSendGridClient>();
+
+    /// <summary>A client with its own cookies, talking to the in-memory server over https.</summary>
+    public HttpClient CreateHttpsClient()
+        => CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+            HandleCookies = true,
+        });
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment(TestingEnvironment);
+
+        // The app takes its content root (where it looks for *.config.json) from the current directory,
+        // the test output folder; keep it there.
+        builder.UseContentRoot(Directory.GetCurrentDirectory());
+
+        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["BssDal:ConnectionStrings:BssCore"] = Database.CoreConnectionString,
+            ["BssDal:ConnectionStrings:BssIdentity"] = Database.IdentityConnectionString,
+            ["Security:AllowedOrigins:9"] = AllowedTestOrigin,
+            ["Logging:LogLevel:Default"] = "Warning",
+            ["Logging:LogLevel:Bss"] = "Warning",
+            ["Logging:LogLevel:Microsoft"] = "Warning",
+        }));
+
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<InlineJobRunner>();
+            services.RemoveAll<IJobRunner>();
+            services.AddSingleton<IJobRunner>(sp => sp.GetRequiredService<InlineJobRunner>());
+
+            services.RemoveAll<IRecurringJobManager>();
+            services.AddSingleton<IRecurringJobManager, NoBackgroundJobsRecurringJobManager>();
+
+            // No test can reach SendGrid: every email is captured in memory.
+            services.AddSingleton<CapturingSendGridClient>();
+            services.RemoveAll<ISendGridClient>();
+            services.AddSingleton(sp => sp.GetRequiredService<CapturingSendGridClient>().Client);
+        });
+    }
+
+    public async Task InitializeAsync()
+    {
+        await Database.ResetAsync();
+
+        // Builds and starts the host (the app's own Program.Main runs it).
+        _ = Server;
+
+        await RunStartupJobsAsync();
+    }
+
+    /// <summary>
+    /// Fills the core database after the migrations and before the caches are loaded.
+    /// The default is the made-up <see cref="TestCatalogue"/>.
+    /// </summary>
+    protected virtual Task SeedCoreAsync() => TestCatalogue.SeedAsync(Services);
+
+    private async Task RunStartupJobsAsync()
+    {
+        var jobsConfiguration = Services.GetRequiredService<IOptions<JobsConfiguration>>().Value;
+        var jobTypes = JobFinder.GetJobTypes(jobsConfiguration).ToList();
+
+        foreach (var startupJob in jobsConfiguration.OnDemandJobs.Where(x => x.TriggerOnStartup))
+        {
+            var jobType = jobTypes.Single(t =>
+                t.GetCustomAttributes(typeof(JobAttribute), false).Cast<JobAttribute>().Single().Name == startupJob.Name);
+
+            await Jobs.RunAsync(jobType);
+
+            if (jobType == typeof(RunMigrationsJob))
+            {
+                ThrowOnJobFailures();
+                await SeedCoreAsync();
+            }
+        }
+
+        ThrowOnJobFailures();
+    }
+
+    private void ThrowOnJobFailures()
+    {
+        if (Jobs.Failures.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Startup jobs failed: " + string.Join("; ", Jobs.Failures),
+                Jobs.Failures.First().Error);
+        }
+    }
+
+    async Task IAsyncLifetime.DisposeAsync() => await base.DisposeAsync();
+}
