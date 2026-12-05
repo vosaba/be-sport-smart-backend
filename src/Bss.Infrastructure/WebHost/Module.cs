@@ -1,8 +1,6 @@
 ﻿using Bss.Infrastructure.Commands;
-using Bss.Infrastructure.WebHost.Configurations;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace Bss.Infrastructure.WebHost;
 
@@ -14,14 +12,9 @@ internal class Module
         services.AddEndpointsApiExplorer();
     }
 
-    public void Configure(IApplicationBuilder app, IOptions<SecurityConfiguration> securityConfig)
+    public void Configure(IApplicationBuilder app)
     {
-        app.UseCors(x => x
-            .WithOrigins(securityConfig.Value.AllowedOrigins)
-            .AllowAnyMethod()
-            .AllowAnyHeader()
-            .AllowCredentials());
-
+        // CORS is set up in Infrastructure.Identity.Module, before authentication.
         app.UseHttpsRedirection();
 
         app.UseEndpoints(endpoints =>

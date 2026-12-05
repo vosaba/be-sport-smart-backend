@@ -19,6 +19,12 @@ internal class MeasureValueService(ILocalCacheCollection<Measure> measureCacheCo
 
         foreach (var measureValue in measureValues)
         {
+            // An unanswered measure (empty value) counts as missing, as if the client had not sent it.
+            if (string.IsNullOrWhiteSpace(measureValue.Value))
+            {
+                continue;
+            }
+
             var measure = availableMeasures.SingleOrDefault(x => x.Name == measureValue.Key)
                 ?? throw new NotFoundException(measureValue.Key, nameof(Measure));
 

@@ -82,6 +82,19 @@ public class Module(IConfiguration configuration)
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.None;
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+
+            // There are no login or access-denied pages: answer with a status code instead of redirecting,
+            // so the frontend gets 401/403 rather than a redirect it cannot follow (seen as a CORS error).
+            options.Events.OnRedirectToLogin = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
         });
 
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
