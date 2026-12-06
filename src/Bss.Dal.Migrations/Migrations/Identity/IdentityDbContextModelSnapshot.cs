@@ -22,7 +22,7 @@ namespace Bss.Dal.Migrations.Migrations.Identity
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Bss.Component.Identity.Models.ApplicationUser", b =>
+            modelBuilder.Entity("Bss.Identity.Models.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -34,6 +34,10 @@ namespace Bss.Dal.Migrations.Migrations.Identity
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
+
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -87,7 +91,7 @@ namespace Bss.Dal.Migrations.Migrations.Identity
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("Bss.Component.Identity.Models.ApplicationUserRole", b =>
+            modelBuilder.Entity("Bss.Identity.Models.ApplicationUserRole", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -134,7 +138,7 @@ namespace Bss.Dal.Migrations.Migrations.Identity
                         });
                 });
 
-            modelBuilder.Entity("Bss.Component.Identity.Models.RefreshToken", b =>
+            modelBuilder.Entity("Bss.Identity.Models.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -276,9 +280,9 @@ namespace Bss.Dal.Migrations.Migrations.Identity
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Bss.Component.Identity.Models.RefreshToken", b =>
+            modelBuilder.Entity("Bss.Identity.Models.RefreshToken", b =>
                 {
-                    b.HasOne("Bss.Component.Identity.Models.ApplicationUser", "User")
+                    b.HasOne("Bss.Identity.Models.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -289,7 +293,7 @@ namespace Bss.Dal.Migrations.Migrations.Identity
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
-                    b.HasOne("Bss.Component.Identity.Models.ApplicationUserRole", null)
+                    b.HasOne("Bss.Identity.Models.ApplicationUserRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -298,7 +302,7 @@ namespace Bss.Dal.Migrations.Migrations.Identity
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
-                    b.HasOne("Bss.Component.Identity.Models.ApplicationUser", null)
+                    b.HasOne("Bss.Identity.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -307,7 +311,7 @@ namespace Bss.Dal.Migrations.Migrations.Identity
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
-                    b.HasOne("Bss.Component.Identity.Models.ApplicationUser", null)
+                    b.HasOne("Bss.Identity.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -316,13 +320,13 @@ namespace Bss.Dal.Migrations.Migrations.Identity
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
                 {
-                    b.HasOne("Bss.Component.Identity.Models.ApplicationUserRole", null)
+                    b.HasOne("Bss.Identity.Models.ApplicationUserRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Bss.Component.Identity.Models.ApplicationUser", null)
+                    b.HasOne("Bss.Identity.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -331,7 +335,7 @@ namespace Bss.Dal.Migrations.Migrations.Identity
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
-                    b.HasOne("Bss.Component.Identity.Models.ApplicationUser", null)
+                    b.HasOne("Bss.Identity.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
