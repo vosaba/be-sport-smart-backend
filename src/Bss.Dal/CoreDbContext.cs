@@ -25,6 +25,10 @@ public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IA
 
     public DbSet<EmailOutboxItem> EmailOutboxItems => Set<EmailOutboxItem>();
 
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+
     public CoreDbContext(DbContextOptions<CoreDbContext> options)
         : base(options)
     {
@@ -41,6 +45,15 @@ public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IA
     IQueryable<AthleteMeasureValue> IAthletesDbContext.AthleteMeasureValues => AthleteMeasureValues.AsQueryable();
 
     IQueryable<EmailOutboxItem> INotificationsDbContext.EmailOutboxItems => EmailOutboxItems.AsQueryable();
+
+    IQueryable<Notification> INotificationsDbContext.Notifications => Notifications.AsQueryable();
+
+    IQueryable<NotificationPreference> INotificationsDbContext.NotificationPreferences => NotificationPreferences.AsQueryable();
+
+    IEnumerable<T> INotificationsDbContext.Staged<T>()
+        => ChangeTracker.Entries<T>().Where(x => x.State == EntityState.Added).Select(x => x.Entity);
+
+    void INotificationsDbContext.ClearTracked() => ChangeTracker.Clear();
 
     Task<IDbContextTransaction> INotificationsDbContext.BeginTransactionAsync(CancellationToken cancellationToken)
         => Database.BeginTransactionAsync(cancellationToken);

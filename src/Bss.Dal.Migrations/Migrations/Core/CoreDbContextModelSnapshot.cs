@@ -296,6 +296,81 @@ namespace Bss.Dal.Migrations.Migrations.Core
                     b.ToTable("EmailOutboxItems", (string)null);
                 });
 
+            modelBuilder.Entity("Bss.Notifications.Models.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AthleteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("DedupKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("ParentUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AthleteId");
+
+                    b.HasIndex("DedupKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Notifications_DedupKey");
+
+                    b.HasIndex("ParentUserId", "CreatedAt")
+                        .IsDescending(false, true);
+
+                    b.ToTable("Notifications", (string)null);
+                });
+
+            modelBuilder.Entity("Bss.Notifications.Models.NotificationPreference", b =>
+                {
+                    b.Property<Guid>("ParentUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("CombineDayEmail")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("CombineDayInApp")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("MeasureAgainEmail")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("MeasureAgainInApp")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ParentUserId");
+
+                    b.ToTable("NotificationPreferences", (string)null);
+                });
+
             modelBuilder.Entity("Bss.UserValues.Models.UserMeasureValue", b =>
                 {
                     b.Property<Guid>("Id")
@@ -323,6 +398,15 @@ namespace Bss.Dal.Migrations.Migrations.Core
                 });
 
             modelBuilder.Entity("Bss.Athletes.Models.AthleteMeasureValue", b =>
+                {
+                    b.HasOne("Bss.Athletes.Models.Athlete", null)
+                        .WithMany()
+                        .HasForeignKey("AthleteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bss.Notifications.Models.Notification", b =>
                 {
                     b.HasOne("Bss.Athletes.Models.Athlete", null)
                         .WithMany()
