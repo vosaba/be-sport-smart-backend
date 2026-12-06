@@ -8,6 +8,12 @@ public sealed record SportCatalogDto
 
     /// <summary>Sorted by key.</summary>
     public required SportCatalogSportDto[] Sports { get; init; }
+
+    /// <summary>
+    /// True once what each sport uses has been worked out (G2-C2; seconds after a start). While false, every
+    /// <c>uses</c> and <c>countsMost</c> is null: pages show their not-ready look and ask again. <c>requires</c> never waits.
+    /// </summary>
+    public required bool ProfilesReady { get; init; }
 }
 
 public sealed record SportCatalogSportDto
@@ -32,6 +38,17 @@ public sealed record SportCatalogSportDto
 
     /// <summary>Empty for sports without positions.</summary>
     public required SportCatalogPositionDto[] Positions { get; init; }
+
+    /// <summary>
+    /// The measures the sport uses, levels 1 to 3 ("a little", "some", "a lot"), by level (highest first), then
+    /// measure order; a measure not listed is not used. Worked out from the formula. A group without its own
+    /// computation takes, per measure, its positions' highest level. Null while <c>profilesReady</c> is false, or when
+    /// the sport couldn't be profiled (pages then show only <c>requires</c>).
+    /// </summary>
+    public required SportUseDto[]? Uses { get; init; }
+
+    /// <summary>"What counts most": the top two used measures (one, or none, when it uses fewer). Null as <c>uses</c>.</summary>
+    public required string[]? CountsMost { get; init; }
 }
 
 public sealed record SportCatalogPositionDto
@@ -43,4 +60,19 @@ public sealed record SportCatalogPositionDto
     public required string Slug { get; init; }
 
     public required string[] Requires { get; init; }
+
+    /// <summary>As the sport's <c>uses</c>.</summary>
+    public required SportUseDto[]? Uses { get; init; }
+
+    /// <summary>As the sport's <c>countsMost</c>.</summary>
+    public required string[]? CountsMost { get; init; }
+}
+
+/// <summary>A measure a sport uses, and how much.</summary>
+public sealed record SportUseDto
+{
+    public required string Measure { get; init; }
+
+    /// <summary>1 a little, 2 some, 3 a lot.</summary>
+    public required int Level { get; init; }
 }

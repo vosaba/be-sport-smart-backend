@@ -20,8 +20,21 @@ public sealed class InlineJobRunner(IServiceProvider rootProvider, ILogger<Inlin
 
     public IReadOnlyCollection<JobFailure> Failures => _failures;
 
+    /// <summary>
+    /// Jobs whose triggers are ignored (a factory that must stay in a state, e.g. before the first sport profiles run).
+    /// <see cref="RunAsync"/> still runs them.
+    /// </summary>
+    public ConcurrentDictionary<Type, bool> Ignored { get; } = new();
+
     public void Trigger<TJob>() where TJob : IJob
-        => RunAsync(typeof(TJob)).GetAwaiter().GetResult();
+    {
+        if (Ignored.ContainsKey(typeof(TJob)))
+        {
+            return;
+        }
+
+        RunAsync(typeof(TJob)).GetAwaiter().GetResult();
+    }
 
     public async Task RunAsync(Type jobType)
     {

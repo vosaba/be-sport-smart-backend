@@ -20,8 +20,10 @@ internal class ComputationsCacheRefreshedEventHandler(
         // The catalogue is built again from the new cache on its next use (and once more after the requirements job).
         sportCatalogService.Invalidate();
 
-        jobRunner.Trigger<ComputationEnginesRefreshJob>();
+        // Requirements first: the engine refresh triggers the sport profiles job, which reads them (local jobs run
+        // one at a time, in the order they are queued).
         jobRunner.Trigger<ComputationMeasureRequirementsRefreshJob>();
+        jobRunner.Trigger<ComputationEnginesRefreshJob>();
 
         logger.LogTrace("ComputationsCacheRefreshed event handled.");
     }

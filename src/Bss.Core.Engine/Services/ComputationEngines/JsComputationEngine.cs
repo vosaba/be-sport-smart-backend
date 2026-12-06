@@ -57,6 +57,17 @@ internal class JsComputationEngine(ILogger<JsComputationEngine> logger) : ICompu
 
     public bool ContextEmpty => _computations is not null && _computations.Count > 0;
 
+    public IReadOnlyCollection<string> ContextComputationNames
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _computations is null ? [] : _computations.Select(x => x.Name).ToHashSet(StringComparer.Ordinal);
+            }
+        }
+    }
+
     public void ClearContext()
     {
         lock (_sync)

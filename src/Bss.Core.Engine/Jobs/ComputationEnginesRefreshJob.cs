@@ -11,7 +11,8 @@ namespace Bss.Core.Engine.Jobs;
 public class ComputationEnginesRefreshJob(
     ILogger<ComputationEnginesRefreshJob> logger,
     IServiceFactory<IComputationEngine> computationEngineFactory,
-    ILocalCacheCollection<Computation> computationCacheCollection) 
+    ILocalCacheCollection<Computation> computationCacheCollection,
+    IJobRunner jobRunner) 
     : IJob
 {
     public async Task ExecuteAsync(CancellationToken cancellationToken)
@@ -44,5 +45,8 @@ public class ComputationEnginesRefreshJob(
         }
 
         logger.LogTrace("Computation engines initialized.");
+
+        // What each sport uses is worked out from the formulas just loaded (G2-C2).
+        jobRunner.Trigger<SportProfilesRefreshJob>();
     }
 }

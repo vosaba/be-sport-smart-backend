@@ -11,6 +11,8 @@ public class DummyComputationEngine : IComputationEngine
 
     public IEnumerable<Computation> Context => throw new NotImplementedException();
 
+    public IReadOnlyCollection<string> ContextComputationNames => [];
+
     public void ClearContext() { }
 
     public IEnumerable<Computation> GetContextComputations() => [];

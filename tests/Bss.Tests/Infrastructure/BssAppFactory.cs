@@ -1,3 +1,4 @@
+using Bss.Core.Engine.Services.SportProfiles;
 using Bss.Dal.Migrations.Jobs;
 using Bss.Infrastructure.Jobs;
 using Bss.Infrastructure.Jobs.Abstractions;
@@ -67,6 +68,9 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public CapturingSendGridClient Email => Services.GetRequiredService<CapturingSendGridClient>();
 
+    /// <summary>The sport profiles job's retries: recorded, never fired (a test runs the job itself).</summary>
+    public RecordingRetryScheduler ProfileRetries => Services.GetRequiredService<RecordingRetryScheduler>();
+
     /// <summary>The app's clock (real time unless a test moves it).</summary>
     public TestClock Clock { get; } = new();
 
@@ -123,6 +127,10 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 services.RemoveAll<IDurableRecurringJobManager>();
                 services.AddSingleton<IDurableRecurringJobManager, NoBackgroundJobsRecurringJobManager>();
             }
+
+            services.AddSingleton<RecordingRetryScheduler>();
+            services.RemoveAll<ISportProfilesRetryScheduler>();
+            services.AddSingleton<ISportProfilesRetryScheduler>(sp => sp.GetRequiredService<RecordingRetryScheduler>());
 
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);

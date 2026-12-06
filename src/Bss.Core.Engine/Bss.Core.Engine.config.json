@@ -1,5 +1,11 @@
 {
   "CoreEngine": {
-    "MeasureRequirementsCheckMode": "Direct"
+    "MeasureRequirementsCheckMode": "Direct",
+    "SportProfile": {
+      "ALotRatio": 0.5,
+      "SomeRatio": 0.2,
+      "ALittleRatio": 0.02,
+      "RetryDelaysInSeconds": [ 30, 120, 600 ]
+    }
   }
 }

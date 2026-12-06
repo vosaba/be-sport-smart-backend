@@ -6,6 +6,7 @@ using Bss.Core.Engine.Services.ComputationRequirements;
 using Bss.Core.Engine.Services.MeasurePoints;
 using Bss.Core.Engine.Services.MeasureValues;
 using Bss.Core.Engine.Services.SportCatalog;
+using Bss.Core.Engine.Services.SportProfiles;
 using Bss.Infrastructure.Commands;
 using Bss.Infrastructure.Shared.Extensions;
 using MediatR;
@@ -23,6 +24,8 @@ public class Module
         services.AddScoped<IComputationEvaluationService, ComputationEvaluationService>();
         services.AddScoped<IMeasurePointsService, MeasurePointsService>();
         services.AddSingleton<ISportCatalogService, SportCatalogService>();
+        services.AddSingleton<ISportProfileService, SportProfileService>();
+        services.AddSingleton<ISportProfilesRetryScheduler, SportProfilesRetryScheduler>();
 
         services.AddSingleton<JsComputationEngine>();
         services.AddSingleton<DummyComputationEngine>();
@@ -34,6 +37,7 @@ public class Module
         
         services.AddScoped<ComputationEnginesRefreshJob>();
         services.AddScoped<ComputationMeasureRequirementsRefreshJob>();
+        services.AddScoped<SportProfilesRefreshJob>();
 
         services.AddCommands<Module>(nameof(Core));
 

@@ -93,6 +93,10 @@
       {
         "Name": "ComputationMeasureRequirementsRefreshJob",
         "TriggerOnStartup": false
+      },
+      {
+        "Name": "SportProfilesRefreshJob",
+        "TriggerOnStartup": false
       }
     ]
   }
