@@ -1,4 +1,4 @@
-﻿using Bss.Core.Bl.Models;
+using Bss.Core.Bl.Models;
 using Bss.Core.Engine.Configuration;
 using Bss.Core.Engine.Services.MeasureValues;
 using Bss.Infrastructure.Errors.Abstractions;
@@ -14,6 +14,12 @@ public interface IComputationRequirementService
     void EnsureRequiredMeasureProvided(Computation computation, IEnumerable<MeasureValue> measureValues);
 
     IEnumerable<Computation> FilterOutComputationsWithMissingMeasures(IEnumerable<Computation> computations, IEnumerable<MeasureValue> measureValues);
+
+    /// <summary>
+    /// The measures a computation reads: its own (<paramref name="inherited"/> false) or also those of the metrics and
+    /// scores it uses, all the way down (true). Empty for a computation that isn't in the cache.
+    /// </summary>
+    IReadOnlyCollection<string> GetMeasureRequirements(Computation computation, bool inherited);
 
     void RefreshMeasureRequirementsCache();
 }
@@ -62,6 +68,17 @@ public class ComputationRequirementService(
                 throw new OperationException($"Computation '{computation.Name}' requires measure '{measureRequirement}' to be provided.", OperationErrorCodes.InvalidRequest);
             }
         }
+    }
+
+    public IReadOnlyCollection<string> GetMeasureRequirements(Computation computation, bool inherited)
+    {
+        var requirement = GetComputationRequirements().FirstOrDefault(x => x.ComputationName == computation.Name);
+        if (requirement is null)
+        {
+            return [];
+        }
+
+        return inherited ? requirement.InheritMeasureRequirements : requirement.DirectMeasureRequirements;
     }
 
     public IEnumerable<Computation> FilterOutComputationsWithMissingMeasures(IEnumerable<Computation> computations, IEnumerable<MeasureValue> measureValues) 

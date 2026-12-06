@@ -1,7 +1,9 @@
-﻿using Bss.Core.Bl.Enums;
+using Bss.Core.Bl.Enums;
 using Bss.Core.Engine.Jobs;
 using Bss.Core.Engine.Services.ComputationEngines;
+using Bss.Core.Engine.Services.ComputationEvaluation;
 using Bss.Core.Engine.Services.ComputationRequirements;
+using Bss.Core.Engine.Services.MeasurePoints;
 using Bss.Core.Engine.Services.MeasureValues;
 using Bss.Infrastructure.Commands;
 using Bss.Infrastructure.Shared.Extensions;
@@ -17,6 +19,8 @@ public class Module
     {
         services.AddSingleton<IMeasureValueService, MeasureValueService>();
         services.AddSingleton<IComputationRequirementService, ComputationRequirementService>();
+        services.AddScoped<IComputationEvaluationService, ComputationEvaluationService>();
+        services.AddScoped<IMeasurePointsService, MeasurePointsService>();
 
         services.AddSingleton<JsComputationEngine>();
         services.AddSingleton<DummyComputationEngine>();

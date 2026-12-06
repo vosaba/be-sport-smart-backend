@@ -1,4 +1,4 @@
-﻿using Bss.Core.Bl.Enums;
+using Bss.Core.Bl.Enums;
 using Bss.Core.Bl.Models;
 using Bss.Infrastructure.Errors.Abstractions;
 using Bss.Infrastructure.Shared.Abstractions;
@@ -8,6 +8,12 @@ namespace Bss.Core.Engine.Services.MeasureValues;
 public interface IMeasureValueService
 {
     public IEnumerable<MeasureValue> GetValidMeasureValues(Dictionary<string, string> measureValues);
+
+    /// <summary>
+    /// Checks one value against its measure's rules (option list, type, finite number within min and max).
+    /// Throws <see cref="OperationException"/> with <see cref="OperationErrorCodes.InvalidRequest"/> when it breaks one.
+    /// </summary>
+    public void EnsureValid(Measure measure, string value);
 }
 
 internal class MeasureValueService(ILocalCacheCollection<Measure> measureCacheCollection) : IMeasureValueService
@@ -39,6 +45,8 @@ internal class MeasureValueService(ILocalCacheCollection<Measure> measureCacheCo
         }
     }
 
+    public void EnsureValid(Measure measure, string value) => EnsureMeasureValid(measure, value);
+
     private static void EnsureMeasureValid(Measure measure, string value)
     {
         if (measure.Options.Length > 0 && !measure.Options.Any(x => x == value))
@@ -49,7 +57,8 @@ internal class MeasureValueService(ILocalCacheCollection<Measure> measureCacheCo
         switch (measure.Type)
         {
             case MeasureType.Number:
-                if (!double.TryParse(value, out var numberValue))
+                // Invariant culture, finite only: NaN would pass the min and max checks, and 1e400 reads as Infinity.
+                if (!MeasureNumber.TryParse(value, out var numberValue))
                 {
                     throw new OperationException($"Value '{value}' is not a valid number for measure '{measure.Name}'.", OperationErrorCodes.InvalidRequest);
                 }
