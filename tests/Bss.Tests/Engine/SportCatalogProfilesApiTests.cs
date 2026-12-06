@@ -29,7 +29,8 @@ public class SportCatalogProfilesApiTests(AthletesAppFactory factory)
 
         // 300 − height − age + 5 for girls: height a lot; age (one year moves it by 1) and gender (5) a little.
         Uses(Position(catalog, "volleyball", C.Setter)).ShouldBe([(C.Height, 3), (C.Age, 1), (C.Gender, 1)]);
-        Strings(Position(catalog, "volleyball", C.Setter)["countsMost"]!).ShouldBe([C.Height, C.Gender]);
+        // Gender keeps its level in the uses, but "what counts most" names measured boxes only (decision 17).
+        Strings(Position(catalog, "volleyball", C.Setter)["countsMost"]!).ShouldBe([C.Height]);
 
         // 400 − height − wing span + 3 for girls: wing span varies a little more between children than height.
         Uses(Row(catalog, C.Swimming)).ShouldBe([(C.Height, 3), (C.WingSpan, 3), (C.Gender, 1)]);

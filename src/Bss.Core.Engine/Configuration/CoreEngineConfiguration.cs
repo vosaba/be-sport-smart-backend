@@ -42,4 +42,16 @@ public class SportProfileConfiguration
 
     public TimeSpan[] EffectiveRetryDelays
         => [.. (RetryDelaysInSeconds.Length > 0 ? RetryDelaysInSeconds : DefaultRetryDelaysInSeconds).Select(x => TimeSpan.FromSeconds(x))];
+
+    public static readonly string[] DefaultProfileMeasures = ["age", "gender"];
+
+    /// <summary>
+    /// Measures filled in from the athlete's profile rather than measured in a box (age and gender). Their level stays
+    /// what the formula gives, but "what counts most" names the top two measured boxes, which a parent can act on
+    /// (architect decision 17). Empty means <see cref="DefaultProfileMeasures"/>.
+    /// </summary>
+    public string[] ProfileMeasures { get; set; } = [];
+
+    public IReadOnlySet<string> EffectiveProfileMeasures
+        => new HashSet<string>(ProfileMeasures.Length > 0 ? ProfileMeasures : DefaultProfileMeasures, StringComparer.Ordinal);
 }

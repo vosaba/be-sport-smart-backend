@@ -194,6 +194,11 @@ public class SportProfileServiceTests(BssAppFactory factory)
         SportProfiler.CountsMost([M("a", 1, 0.1), M("b", 0, 0)]).ShouldBe(["a"]);
         SportProfiler.CountsMost([M("a", 0, 0)]).ShouldBeEmpty();
 
+        // Decision 17: the profile's age and gender keep their level but are never "what counts most".
+        var withProfile = new[] { M("age", 3, 9), M("gender", 3, 8), M("height", 2, 5), M("weight", 2, 4), M("pulse", 1, 1) };
+        SportProfiler.CountsMost(withProfile, new SportProfileConfiguration().EffectiveProfileMeasures).ShouldBe(["height", "weight"]);
+        SportProfiler.CountsMost(withProfile).ShouldBe(["age", "gender"]);
+
         // Uses: by level, then measure order (sensitivity doesn't reorder within a level).
         new SportProfile("x", measures, []).Uses.Select(x => x.Measure).ShouldBe(["a", "b", "d", "c"]);
     }
@@ -209,7 +214,8 @@ public class SportProfileServiceTests(BssAppFactory factory)
 
         profile.LevelOf("age").ShouldBe(3);
         Sensitivity(profile, "age").ShouldBe(((11 - 8) * 2 + (13 - 9) * 2 + (16 - 12) * 2) / 3.0, 1e-9);
-        profile.CountsMost.ShouldBe(["age", "height"]);
+        // Age keeps its level 3 in the uses, but "what counts most" names measured boxes only (decision 17).
+        profile.CountsMost.ShouldBe(["height"]);
     }
 
     [Fact]

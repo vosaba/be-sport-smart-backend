@@ -107,7 +107,9 @@ internal sealed class SportProfileService(
             .OfType<SportProfile>()
             .ToList();
 
-        return positions.Count == 0 ? null : SportProfiler.Group(sport.Key, positions, snapshot.MeasureOrder);
+        return positions.Count == 0
+            ? null
+            : SportProfiler.Group(sport.Key, positions, snapshot.MeasureOrder, engineConfiguration.Value.SportProfile.EffectiveProfileMeasures);
     }
 
     public async Task<SportProfilesRun> RefreshAsync(CancellationToken cancellationToken)

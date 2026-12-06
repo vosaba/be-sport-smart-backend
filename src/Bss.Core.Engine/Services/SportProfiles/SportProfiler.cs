@@ -89,7 +89,11 @@ public static class SportProfiler
     /// A group without its own computation: per measure, the largest level and the largest sensitivity over its
     /// positions (the positions' required measures are already at least 1).
     /// </summary>
-    public static SportProfile Group(string key, IReadOnlyCollection<SportProfile> positions, IReadOnlyList<string> measureOrder)
+    public static SportProfile Group(
+        string key,
+        IReadOnlyCollection<SportProfile> positions,
+        IReadOnlyList<string> measureOrder,
+        IReadOnlySet<string>? notCounted = null)
     {
         var names = positions
             .SelectMany(x => x.Measures.Select(m => m.Measure))
@@ -105,7 +109,7 @@ public static class SportProfiler
             })
             .ToList();
 
-        return new SportProfile(key, measures, CountsMost(measures));
+        return new SportProfile(key, measures, CountsMost(measures, notCounted));
     }
 
     /// <summary>The level of a ratio (sensitivity / the sport's largest sensitivity).</summary>
@@ -115,11 +119,14 @@ public static class SportProfiler
         : ratio >= thresholds.ALittleRatio ? 1
         : 0;
 
-    /// <summary>The top two used measures: by level, then sensitivity, then the given (measure) order.</summary>
-    public static IReadOnlyList<string> CountsMost(IReadOnlyList<MeasureProfile> measuresInOrder)
+    /// <summary>
+    /// The top two used measures: by level, then sensitivity, then the given (measure) order. Measures in
+    /// <paramref name="notCounted"/> (the profile's age and gender) keep their level but are never named here.
+    /// </summary>
+    public static IReadOnlyList<string> CountsMost(IReadOnlyList<MeasureProfile> measuresInOrder, IReadOnlySet<string>? notCounted = null)
         => [.. measuresInOrder
             .Select((x, i) => (Measure: x, Order: i))
-            .Where(x => x.Measure.Level > 0)
+            .Where(x => x.Measure.Level > 0 && notCounted?.Contains(x.Measure.Measure) != true)
             .OrderByDescending(x => x.Measure.Level)
             .ThenByDescending(x => x.Measure.Sensitivity)
             .ThenBy(x => x.Order)
@@ -216,7 +223,7 @@ public static class SportProfiler
             })
             .ToList();
 
-        return new SportProfile(computation, measures, CountsMost(measures));
+        return new SportProfile(computation, measures, CountsMost(measures, thresholds.EffectiveProfileMeasures));
     }
 
     /// <summary>Clamped to the measure's min and max; with number options, the nearest option (ties: the lower).</summary>
