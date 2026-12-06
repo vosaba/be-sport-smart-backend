@@ -15,7 +15,8 @@ namespace Bss.Tests.Infrastructure;
 /// The app itself registers no template in G5-C2: each later chunk registers its own and its draft moves out of
 /// Email/Drafts into <see cref="AppTemplates"/> (G6-C1: <c>password-reset</c>, in Bss.Identity; G5-C3:
 /// <c>measure-again</c>, in Bss.Notifications; G5-C5: <c>combine-day-requested</c>, <c>staff-combine-day-new</c> and
-/// <c>staff-combine-day-changed</c>, in Bss.CombineDay).
+/// <c>staff-combine-day-changed</c>, in Bss.CombineDay; G5-C6: <c>combine-day-confirmed</c>, <c>-moved</c>, <c>-cancelled</c>
+/// and <c>-reminder</c>, in Bss.CombineDay).
 /// </summary>
 public static class EmailTestTemplates
 {
@@ -26,10 +27,6 @@ public static class EmailTestTemplates
     /// <summary>The drafts still in the tests, and their categories (names as the G5 and G6 scopes give them).</summary>
     public static readonly IReadOnlyDictionary<string, EmailCategory> Drafts = new Dictionary<string, EmailCategory>
     {
-        ["combine-day-confirmed"] = EmailCategory.CombineDay,
-        ["combine-day-reminder"] = EmailCategory.CombineDay,
-        ["combine-day-moved"] = EmailCategory.CombineDay,
-        ["combine-day-cancelled"] = EmailCategory.CombineDay,
         ["combine-day-results"] = EmailCategory.CombineDay,
     };
 
@@ -41,6 +38,10 @@ public static class EmailTestTemplates
         [CombineDayRequestedEmail.TemplateName] = EmailCategory.CombineDay,
         [StaffCombineDayNewEmail.TemplateName] = EmailCategory.Staff,
         [StaffCombineDayChangedEmail.TemplateName] = EmailCategory.Staff,
+        [CombineDayTicketEmails.ConfirmedTemplate] = EmailCategory.CombineDay,
+        [CombineDayTicketEmails.MovedTemplate] = EmailCategory.CombineDay,
+        [CombineDayTicketEmails.CancelledTemplate] = EmailCategory.CombineDay,
+        [CombineDayTicketEmails.ReminderTemplate] = EmailCategory.CombineDay,
     };
 
     /// <summary>Every designed email: the drafts and the app's own.</summary>
@@ -74,6 +75,7 @@ public static class EmailTestTemplates
         services.AddCombineDayRequestedTemplate();
         services.AddStaffCombineDayNewTemplate();
         services.AddStaffCombineDayChangedTemplate();
+        services.AddCombineDayTicketTemplates();
     }
 }
 

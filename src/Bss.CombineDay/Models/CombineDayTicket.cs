@@ -72,7 +72,13 @@ public class CombineDayTicket
     /// <summary>The parent's optional reason when they cancelled; shown to staff.</summary>
     public CombineDayParentReason? ParentReason { get; private set; }
 
-    /// <summary>Staff user ids, for audit (never exported to the parent).</summary>
+    /// <summary>When staff first set a date and a place (G5-C6): the staff page's history, "Booked 9 Dec".</summary>
+    public DateTime? ConfirmedAt { get; private set; }
+
+    /// <summary>When staff last moved the date, time or place (G5-C6); null until a move.</summary>
+    public DateTime? MovedAt { get; private set; }
+
+    /// <summary>Staff user ids, for audit (never exported to the parent). <see cref="ConfirmedBy"/>: who last set the schedule.</summary>
     public Guid? ConfirmedBy { get; private set; }
 
     public Guid? ResultsEnteredBy { get; private set; }
@@ -103,6 +109,65 @@ public class CombineDayTicket
         Touch(now);
     }
 
+    /// <summary>
+    /// Staff set the date, time and place (G5-C6). Only for open tickets. A ticket that never had a date gets its
+    /// <see cref="CombineDayScheduleChange.FirstConfirmation"/>; a ticket that has one is <see cref="CombineDayScheduleChange.Moved"/>
+    /// when anything differs (the reminder is sent again: <see cref="ReminderSentAt"/> resets). The same values again
+    /// change nothing on a Confirmed ticket (<see cref="CombineDayScheduleChange.Unchanged"/>); on a ticket the parent asked to
+    /// move they settle it: it is Confirmed again with its date (<see cref="CombineDayScheduleChange.Kept"/>).
+    /// </summary>
+    public CombineDayScheduleChange Schedule(CombineDaySchedule schedule, Guid staffUserId, DateTime now)
+    {
+        ArgumentNullException.ThrowIfNull(schedule);
+        EnsureOpen();
+        now = CombineDayTime.Stored(now);
+
+        var hadDate = ScheduledOn is not null;
+        var same = hadDate
+            && ScheduledOn == schedule.ScheduledOn
+            && StartTime == schedule.StartTime
+            && TimeZoneId == schedule.TimeZoneId
+            && PlaceName == schedule.PlaceName
+            && PlaceAddress == schedule.PlaceAddress;
+
+        if (same && Status == CombineDayTicketStatus.Confirmed)
+        {
+            return CombineDayScheduleChange.Unchanged;
+        }
+
+        var change = !hadDate ? CombineDayScheduleChange.FirstConfirmation
+            : same ? CombineDayScheduleChange.Kept
+            : CombineDayScheduleChange.Moved;
+
+        if (change == CombineDayScheduleChange.FirstConfirmation)
+        {
+            ConfirmedAt = now;
+        }
+        else if (change == CombineDayScheduleChange.Moved)
+        {
+            MovedAt = now;
+            ReminderSentAt = null;
+        }
+
+        ScheduledOn = schedule.ScheduledOn;
+        StartTime = schedule.StartTime;
+        TimeZoneId = schedule.TimeZoneId;
+        PlaceName = schedule.PlaceName;
+        PlaceAddress = schedule.PlaceAddress;
+        Status = CombineDayTicketStatus.Confirmed;
+        ConfirmedBy = staffUserId;
+        UpdatedAt = now;
+        return change;
+    }
+
+    /// <summary>The "Combine Day is tomorrow" reminder went out (<c>CombineDayReminderJob</c>).</summary>
+    public void MarkReminderSent(DateTime now)
+    {
+        now = CombineDayTime.Stored(now);
+        ReminderSentAt = now;
+        UpdatedAt = now;
+    }
+
     /// <summary>Cancels an open ticket. <paramref name="cancelledBy"/>: the parent or staff user id; null when no one did (account closed).</summary>
     public void Cancel(CombineDayCancelReason reason, CombineDayParentReason? parentReason, Guid? cancelledBy, DateTime now)
     {
@@ -125,6 +190,30 @@ public class CombineDayTicket
             throw new InvalidOperationException($"Combine Day ticket {Id} is {Status}, not open.");
         }
     }
+}
+
+/// <summary>A date, a start time and a place, local to the place (staff set it, G5-C6). Checked by the caller.</summary>
+public sealed record CombineDaySchedule(
+    DateOnly ScheduledOn,
+    TimeOnly StartTime,
+    string TimeZoneId,
+    string PlaceName,
+    string PlaceAddress);
+
+/// <summary>What staff setting a schedule did to one ticket (and which notice the parent gets).</summary>
+public enum CombineDayScheduleChange
+{
+    /// <summary>The same values on a Confirmed ticket: nothing changes, nobody hears.</summary>
+    Unchanged,
+
+    /// <summary>The ticket had no date: "Your Combine Day is confirmed".</summary>
+    FirstConfirmation,
+
+    /// <summary>Date, time or place changed: "Your Combine Day has a new date"; the reminder goes again.</summary>
+    Moved,
+
+    /// <summary>The parent asked to move and staff kept the date: Confirmed again, "Your Combine Day is confirmed".</summary>
+    Kept,
 }
 
 public enum CombineDayTicketStatus

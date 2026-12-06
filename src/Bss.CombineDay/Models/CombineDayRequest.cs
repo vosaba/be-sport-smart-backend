@@ -103,6 +103,22 @@ public class CombineDayRequest
         Touch(now);
     }
 
+    /// <summary>
+    /// Staff reached the parent (G5-C6): <see cref="ContactedAt"/> keeps the first time. A note, when given, replaces the
+    /// staff note (checked by the caller; empty clears it); null keeps it.
+    /// </summary>
+    public void MarkContacted(string? staffNote, DateTime now)
+    {
+        now = CombineDayTime.Stored(now);
+        ContactedAt ??= now;
+        if (staffNote is not null)
+        {
+            StaffNote = staffNote.Length == 0 ? null : staffNote;
+        }
+
+        UpdatedAt = now;
+    }
+
     public void Touch(DateTime now) => UpdatedAt = CombineDayTime.Stored(now);
 }
 

@@ -6,14 +6,16 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Bss.Tests.CombineDay;
 
 /// <summary>
-/// The core migration AddCombineDay (G5-C5) on its own database on db-test: it is the last one, it only creates the two
+/// The core migrations of Combine Day on their own database on db-test. AddCombineDay (G5-C5) only creates the two
 /// Combine Day tables and their indexes (the ticket's athlete FK sets null, the one-open-ticket index is partial), and
-/// Down removes exactly those.
+/// Down removes exactly those. AddCombineDayStaffTimes (G5-C6, the last one) only adds two nullable timestamps to the
+/// tickets (when staff first confirmed, when they last moved), for the staff page's history.
 /// </summary>
 public class CombineDayMigrationTests
 {
     private const string AddNotifications = "20261206095949_AddNotifications";
     private const string AddCombineDay = "20261206102408_AddCombineDay";
+    private const string AddCombineDayStaffTimes = "20261206104906_AddCombineDayStaffTimes";
 
     [Fact]
     public async Task AddCombineDay_only_creates_the_combine_day_tables_and_their_indexes()
@@ -44,6 +46,34 @@ public class CombineDayMigrationTests
         var down = Statements(migrator.GenerateScript(AddCombineDay, AddNotifications));
         down.Where(x => x.StartsWith("DROP", StringComparison.Ordinal)).ShouldBe(
             ["""DROP TABLE "CombineDayTickets" """.Trim(), """DROP TABLE "CombineDayRequests" """.Trim()]);
+
+        await database.ResetAsync();
+    }
+
+    [Fact]
+    public async Task AddCombineDayStaffTimes_is_the_last_and_only_adds_two_nullable_ticket_timestamps()
+    {
+        var database = new TestDatabase("combine_day_staff_migration");
+        await database.ResetAsync();
+        await using var context = new Bss.Dal.CoreDbContext(new DbContextOptionsBuilder<Bss.Dal.CoreDbContext>()
+            .UseNpgsql(database.CoreConnectionString, x => x.MigrationsAssembly("Bss.Dal.Migrations"))
+            .Options);
+        var migrator = context.GetService<IMigrator>();
+
+        await migrator.MigrateAsync();
+        (await context.Database.GetAppliedMigrationsAsync()).Last().ShouldBe(AddCombineDayStaffTimes);
+
+        var statements = Statements(migrator.GenerateScript(AddCombineDay, AddCombineDayStaffTimes));
+        statements.Count.ShouldBe(3, string.Join("\n", statements));
+        statements[0].ShouldBe("""ALTER TABLE "CombineDayTickets" ADD "ConfirmedAt" timestamp with time zone""");
+        statements[1].ShouldBe("""ALTER TABLE "CombineDayTickets" ADD "MovedAt" timestamp with time zone""");
+        statements[2].ShouldStartWith("""INSERT INTO "__EFMigrationsHistory" """);
+
+        var down = Statements(migrator.GenerateScript(AddCombineDayStaffTimes, AddCombineDay));
+        down.Where(x => !x.StartsWith("DELETE FROM", StringComparison.Ordinal)).ShouldBe([
+            "ALTER TABLE \"CombineDayTickets\" DROP COLUMN \"ConfirmedAt\"",
+            "ALTER TABLE \"CombineDayTickets\" DROP COLUMN \"MovedAt\"",
+        ]);
 
         await database.ResetAsync();
     }

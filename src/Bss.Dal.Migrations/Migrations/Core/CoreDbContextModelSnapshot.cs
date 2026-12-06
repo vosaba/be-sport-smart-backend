@@ -208,10 +208,16 @@ namespace Bss.Dal.Migrations.Migrations.Core
                     b.Property<Guid?>("CancelledBy")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid?>("ConfirmedBy")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("MovedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ParentReason")

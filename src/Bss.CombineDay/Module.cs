@@ -1,5 +1,6 @@
 using Bss.Athletes.Abstractions;
 using Bss.CombineDay.Emails;
+using Bss.CombineDay.Jobs;
 using Bss.CombineDay.Services;
 using Bss.Infrastructure.Commands;
 using Microsoft.AspNetCore.Builder;
@@ -13,7 +14,9 @@ namespace Bss.CombineDay;
 /// (create, list, ask to move, cancel), the emails "request received" (parent) and the two staff emails, the athlete
 /// deletion guard (<c>CombineDayOpen</c>), GetAthletes' open-request date, the "combineDayRequests" section of the
 /// account data, and Mia's seed request. The tables live in CoreDbContext (Bss.Dal registers ICombineDayDbContext as the
-/// same scoped instance). G5-C6 adds the staff side here.
+/// same scoped instance). G5-C6, the staff side (Admin): the Staff* commands (list with counts, one request, mark
+/// contacted, confirm or move, cancel), the parent emails confirmed, moved, cancelled and reminder, and
+/// <see cref="CombineDayReminderJob"/> (durable, hourly).
 /// </summary>
 public class Module
 {
@@ -23,6 +26,9 @@ public class Module
 
         services.AddScoped<CombineDayRequestService>();
         services.AddScoped<CombineDayParentChanges>();
+        services.AddScoped<CombineDayStaffChanges>();
+        services.AddScoped<CombineDayStaffQueries>();
+        services.AddScoped<CombineDayReminderJob>();
         services.AddScoped<IAthleteDeletionGuard, CombineDayDeletionGuard>();
         services.AddScoped<IAccountDataContributor, CombineDayAccountDataContributor>();
         services.AddScoped<IDevSeedContributor, CombineDaySeedContributor>();
@@ -33,6 +39,7 @@ public class Module
         services.AddCombineDayRequestedEmail();
         services.AddStaffCombineDayNewEmail();
         services.AddStaffCombineDayChangedEmail();
+        services.AddCombineDayTicketEmails();
 
         services.AddCommands<Module>(nameof(CombineDay));
     }

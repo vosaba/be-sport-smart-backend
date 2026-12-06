@@ -25,7 +25,11 @@
   "CombineDay": {
     "MaxAthletesPerRequest": 10,
     "MaxRequestsPerDay": 5,
-    "ListMonths": 12
+    "ListMonths": 12,
+    "DefaultTimeZone": "America/New_York",
+    "ReminderLocalTime": "10:00",
+    "StaffListDefaultTake": 50,
+    "StaffListMaxTake": 100
   },
   "Frontend": {
     "BaseUrl": "http://localhost:5174"
@@ -61,6 +65,11 @@
       {
         "Name": "EmailOutboxCleanupJob",
         "CronExpression": "30 3 * * *",
+        "Storage": "Durable"
+      },
+      {
+        "Name": "CombineDayReminderJob",
+        "CronExpression": "5 * * * *",
         "Storage": "Durable"
       },
       {
