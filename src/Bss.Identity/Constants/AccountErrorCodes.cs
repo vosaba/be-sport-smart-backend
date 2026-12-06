@@ -20,4 +20,16 @@ public static class AccountErrorCodes
     /// also holds for sign-in). The password isn't checked while locked. errorData: retryAfterSeconds.
     /// </summary>
     public const string TooManyTries = "TooManyTries";
+
+    /// <summary>DeleteAccount on an account without a password: the typed email isn't the account's email.</summary>
+    public const string EmailMismatch = "EmailMismatch";
+
+    /// <summary>DeleteAccount on an Admin account: admins are removed by another admin.</summary>
+    public const string AdminAccount = "AdminAccount";
+
+    /// <summary>
+    /// 500 from DeleteAccount: a step failed after the deletion started. The security stamp may already have changed
+    /// (this device is signed out); signing in again and deleting again finishes the job. errorData: step.
+    /// </summary>
+    public const string DeleteAccountIncomplete = "DeleteAccountIncomplete";
 }

@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Bss.Athletes\Bss.Athletes.csproj" />
     <ProjectReference Include="..\Bss.Infrastructure\Bss.Infrastructure.csproj" />
   </ItemGroup>
 
