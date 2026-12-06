@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Hosting;
 using Bss.Identity.Configuration;
 using Bss.Identity.Data;
 using Bss.Identity.Enums;
@@ -18,7 +19,7 @@ using System.Text;
 
 namespace Bss.Identity;
 
-public class Module(IConfiguration configuration)
+public class Module(IConfiguration configuration, IHostEnvironment environment)
 {
     public void ConfigureServices(IServiceCollection services)
     {
@@ -88,6 +89,15 @@ public class Module(IConfiguration configuration)
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.None;
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+
+            // Local development only: the app is opened over plain http (localhost and the Tailscale address), where
+            // browsers drop a Secure cookie. Frontend (:5174) and API (:8080) share the host, so they are same-site and
+            // Lax is enough. Every other environment keeps Secure and SameSite=None.
+            if (environment.IsDevelopment())
+            {
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            }
 
             // There are no login or access-denied pages: answer with a status code instead of redirecting,
             // so the frontend gets 401/403 rather than a redirect it cannot follow (seen as a CORS error).
