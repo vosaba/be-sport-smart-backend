@@ -1,7 +1,10 @@
 using System.Net;
+using Bss.Athletes.Abstractions;
+using Bss.CombineDay.Data;
 using Bss.CombineDay.Emails;
 using Bss.CombineDay.Models;
 using Bss.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json.Linq;
 using F = Bss.Tests.Infrastructure.CombineDayAppFactory;
 
@@ -95,6 +98,18 @@ public class CombineDayAccountDataTests(CombineDayAppFactory factory)
         staff.Text.ShouldNotContain(parent.Email);
         staff.Text.ShouldNotContain("Leo");
         staff.Text.ShouldNotContain("Mia");
+
+        // A second run (a retried deletion) finds nothing and stages nothing.
+        using (var scope = factory.Services.CreateScope())
+        {
+            var contributor = scope.ServiceProvider.GetServices<IAccountDataContributor>().Single(x => x.Section == "combineDayRequests");
+            contributor.Order.ShouldBe(0);
+            await contributor.DeleteAsync(userId, CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<ICombineDayDbContext>().SaveChangesAsync(CancellationToken.None);
+            ((System.Collections.IEnumerable)(await contributor.ExportAsync(userId, CancellationToken.None))!).Cast<object>().ShouldBeEmpty();
+        }
+
+        (await factory.OutboxAsync()).Count.ShouldBe(outbox.Count);
     }
 
     [Fact]
