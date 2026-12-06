@@ -1,0 +1,8 @@
+A new date
+
+{{athletes}}’s Combine Day has moved. The old ticket is replaced by this one.
+
+{{tickets}}
+If the new date doesn’t work, ask to move it from the ticket.
+
+See your tickets: {{baseUrl}}/combine-day

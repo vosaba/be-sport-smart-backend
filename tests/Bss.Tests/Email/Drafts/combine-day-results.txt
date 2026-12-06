@@ -1,0 +1,8 @@
+{{athleteName}}’s results are in
+
+Measured by a coach on {{measuredOn}}.
+
+{{results}}
+The three boxes of Event T are stamped and the standings are re-ranked.
+
+See {{athleteName}}’s card: {{baseUrl}}/scorecard?a={{athleteId}}

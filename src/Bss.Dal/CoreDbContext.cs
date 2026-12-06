@@ -2,13 +2,16 @@ using Bss.Athletes.Data;
 using Bss.Athletes.Models;
 using Bss.Core.Bl.Data;
 using Bss.Core.Bl.Models;
+using Bss.Notifications.Data;
+using Bss.Notifications.Models;
 using Bss.UserValues.Data;
 using Bss.UserValues.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Bss.Dal;
 
-public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IAthletesDbContext
+public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IAthletesDbContext, INotificationsDbContext
 {
     public DbSet<Computation> Computations => Set<Computation>();
 
@@ -19,6 +22,8 @@ public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IA
     public DbSet<Athlete> Athletes => Set<Athlete>();
 
     public DbSet<AthleteMeasureValue> AthleteMeasureValues => Set<AthleteMeasureValue>();
+
+    public DbSet<EmailOutboxItem> EmailOutboxItems => Set<EmailOutboxItem>();
 
     public CoreDbContext(DbContextOptions<CoreDbContext> options)
         : base(options)
@@ -34,6 +39,33 @@ public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IA
     IQueryable<Athlete> IAthletesDbContext.Athletes => Athletes.AsQueryable();
 
     IQueryable<AthleteMeasureValue> IAthletesDbContext.AthleteMeasureValues => AthleteMeasureValues.AsQueryable();
+
+    IQueryable<EmailOutboxItem> INotificationsDbContext.EmailOutboxItems => EmailOutboxItems.AsQueryable();
+
+    Task<IDbContextTransaction> INotificationsDbContext.BeginTransactionAsync(CancellationToken cancellationToken)
+        => Database.BeginTransactionAsync(cancellationToken);
+
+    async Task<EmailOutboxItem?> INotificationsDbContext.ClaimNextDueEmailAsync(DateTime now, CancellationToken cancellationToken)
+    {
+        if (Database.CurrentTransaction == null)
+        {
+            throw new InvalidOperationException("Claim outbox emails inside a transaction: the row lock lasts until it ends.");
+        }
+
+        var pending = nameof(EmailOutboxStatus.Pending);
+        var rows = await EmailOutboxItems
+            .FromSql($"""
+                SELECT * FROM "EmailOutboxItems"
+                WHERE "Status" = {pending} AND "NextAttemptAt" <= {now}
+                ORDER BY "NextAttemptAt", "CreatedAt"
+                LIMIT 1
+                FOR UPDATE SKIP LOCKED
+                """)
+            .AsTracking()
+            .ToListAsync(cancellationToken);
+
+        return rows.SingleOrDefault();
+    }
 
     public void Delete<T>(T entity)
         => Remove(entity!);

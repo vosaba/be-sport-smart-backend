@@ -116,6 +116,9 @@ public class Module(IConfiguration configuration, IHostEnvironment environment)
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IdentityInitializerJob>();
 
+        // Addresses for emails, read at send time (G5-C2 outbox).
+        services.AddScoped<Bss.Infrastructure.Email.Abstractions.IUserDirectory, UserDirectory>();
+
         services.AddCommands<Module>(nameof(Identity));
     }
 }

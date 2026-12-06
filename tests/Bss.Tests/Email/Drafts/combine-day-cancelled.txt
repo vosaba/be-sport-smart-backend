@@ -1,0 +1,9 @@
+Cancelled, for now
+
+{{athletes}}’s Combine Day request is cancelled.
+
+{{reasonLine}}
+
+The card and the standings stay as they are.
+
+Request again: {{baseUrl}}/combine-day

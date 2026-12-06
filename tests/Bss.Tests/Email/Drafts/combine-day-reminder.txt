@@ -1,0 +1,8 @@
+See you tomorrow
+
+{{when}} · {{placeName}}, {{placeAddress}}. About 45 minutes.
+
+{{tickets}}
+What to bring: {{whatToBring}}
+
+See your tickets: {{baseUrl}}/combine-day

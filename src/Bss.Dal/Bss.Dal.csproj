@@ -10,6 +10,7 @@
     <ProjectReference Include="..\Bss.Athletes\Bss.Athletes.csproj" />
     <ProjectReference Include="..\Bss.Core.Bl\Bss.Core.Bl.csproj" />
     <ProjectReference Include="..\Bss.Identity\Bss.Identity.csproj" />
+    <ProjectReference Include="..\Bss.Notifications\Bss.Notifications.csproj" />
     <ProjectReference Include="..\Bss.UserValues\Bss.UserValues.csproj" />
   </ItemGroup>
 

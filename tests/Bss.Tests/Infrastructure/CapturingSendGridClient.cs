@@ -26,6 +26,16 @@ public sealed class CapturingSendGridClient
 
     public IReadOnlyCollection<string> Calls => _calls;
 
+    /// <summary>What every call answers (202 Accepted unless a test sets a failure, e.g. 401).</summary>
+    public HttpStatusCode StatusCode { get; set; } = HttpStatusCode.Accepted;
+
+    public void Clear()
+    {
+        _sent.Clear();
+        _calls.Clear();
+        StatusCode = HttpStatusCode.Accepted;
+    }
+
     public class Proxy : DispatchProxy
     {
         internal CapturingSendGridClient Owner { get; set; } = null!;
@@ -42,7 +52,7 @@ public sealed class CapturingSendGridClient
             var returnType = targetMethod?.ReturnType;
             if (returnType == typeof(Task<Response>))
             {
-                return Task.FromResult(new Response(HttpStatusCode.Accepted, null, null));
+                return Task.FromResult(new Response(Owner.StatusCode, null, null));
             }
 
             return returnType is { IsValueType: true } ? Activator.CreateInstance(returnType) : null;

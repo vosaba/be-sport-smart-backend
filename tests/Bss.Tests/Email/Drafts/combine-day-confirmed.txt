@@ -1,0 +1,8 @@
+It’s booked
+
+One ticket per athlete. Show them at check-in.
+
+{{tickets}}
+What to bring: {{whatToBring}}
+
+See your tickets: {{baseUrl}}/combine-day

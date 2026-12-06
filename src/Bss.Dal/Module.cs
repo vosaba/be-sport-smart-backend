@@ -1,5 +1,6 @@
 using Bss.Athletes.Data;
 using Bss.Identity.Data;
+using Bss.Notifications.Data;
 using Bss.UserValues.Data;
 using Bss.Core.Bl.Data;
 using Bss.Dal.Configuration;
@@ -34,6 +35,7 @@ public class Module
         // (AddDbContext<IModuleDbContext, CoreDbContext> would create a second instance per request.)
         services.AddScoped<IAthletesDbContext>(sp => (CoreDbContext)sp.GetRequiredService<ICoreDbContext>());
         services.AddScoped<IUserValuesDbContext>(sp => (CoreDbContext)sp.GetRequiredService<ICoreDbContext>());
+        services.AddScoped<INotificationsDbContext>(sp => (CoreDbContext)sp.GetRequiredService<ICoreDbContext>());
 
         services.AddDbContext<IIdentityDbContext, IdentityDbContext>((serviceProvider, options) =>
         {

@@ -1,4 +1,5 @@
 ﻿using Bss.Core.Bl.Services;
+using Bss.Infrastructure.Email.Abstractions;
 using Bss.SendGrid.Configurations;
 using Bss.SendGrid.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,5 +24,8 @@ public class Module
         });
 
         services.AddScoped<INotificationService, NotificationService>();
+
+        // A transport only: the guarded IEmailSender (Bss.Infrastructure.Email) is the only code that calls it.
+        services.AddTransient<IEmailTransport, SendGridEmailTransport>();
     }
 }

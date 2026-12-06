@@ -1,0 +1,10 @@
+We got your request
+
+Combine Day for {{athletes}}.
+
+- Near ZIP {{zip}}
+- Preferred days: {{preferredDays}}
+
+We’ll contact you within 2 days at {{phone}} to agree a date and a place.
+
+See your request: {{baseUrl}}/combine-day

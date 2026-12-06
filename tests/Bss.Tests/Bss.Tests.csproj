@@ -32,6 +32,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Email templates for the tests (Templates/) and the drafts of the designed emails (Drafts/), rendered with the
+         app's layout. Later chunks move each draft into the module that sends it. -->
+    <EmbeddedResource Include="Email\Templates\*.*" />
+    <EmbeddedResource Include="Email\Drafts\*.*" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Shouldly" />
     <Using Include="Xunit" />
   </ItemGroup>

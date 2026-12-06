@@ -7,6 +7,10 @@ using SendGrid.Helpers.Mail;
 
 namespace Bss.SendGrid.Services;
 
+/// <summary>
+/// The old admin notice for RequestAssessment (a SendGrid dynamic template to <c>SendGrid:AdminEmail</c> only). It
+/// stays only for that command (G5-C2 item 6): every new email goes through <c>IEmailSender</c> and its guard.
+/// </summary>
 internal class NotificationService(ISendGridClient sendGridClient, IOptions<SendGridConfiguration> options, ILogger<NotificationService> logger) 
     : INotificationService
 {
@@ -37,13 +41,21 @@ internal class NotificationService(ISendGridClient sendGridClient, IOptions<Send
             var to = new EmailAddress(toEmail);
             var msg = MailHelper.CreateSingleTemplateEmail(from, to, templateId, templateData);
 
-            await _sendGridClient.SendEmailAsync(msg);
+            var response = await _sendGridClient.SendEmailAsync(msg);
 
-            _logger.LogInformation("Email sent to {Email}", toEmail);
+            // No address in logs (01-base "Privacy in logs"); SendGrid doesn't throw on 4xx/5xx, so check the status.
+            if (response.IsSuccessStatusCode)
+            {
+                _logger.LogInformation("Admin notice handed to SendGrid.");
+            }
+            else
+            {
+                _logger.LogError("SendGrid did not accept the admin notice (HTTP {StatusCode}).", (int)response.StatusCode);
+            }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error sending email to {Email}", toEmail);
+            _logger.LogError("Error sending the admin notice: {Error}.", ex.GetType().Name);
         }
     }
 }

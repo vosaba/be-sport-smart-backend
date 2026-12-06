@@ -6,6 +6,19 @@
       "Bss": "Trace"
     }
   },
+  "Email": {
+    "Mode": "SendGrid",
+    "RestrictRecipients": true,
+    "RecipientAllowList": [],
+    "PickupDirectory": null
+  },
+  "EmailOutbox": {
+    "BatchSize": 20,
+    "KeepFinishedDays": 30
+  },
+  "Frontend": {
+    "BaseUrl": "http://localhost:5174"
+  },
   "Security": {
     "AllowedOrigins": [ "localhost", "http://localhost:8080", "http://localhost:5173" ]
   },
@@ -27,6 +40,16 @@
       {
         "Name": "DurableHeartbeatJob",
         "CronExpression": "0 * * * *",
+        "Storage": "Durable"
+      },
+      {
+        "Name": "EmailDispatchJob",
+        "CronExpression": "* * * * *",
+        "Storage": "Durable"
+      },
+      {
+        "Name": "EmailOutboxCleanupJob",
+        "CronExpression": "30 3 * * *",
         "Storage": "Durable"
       }
     ],
