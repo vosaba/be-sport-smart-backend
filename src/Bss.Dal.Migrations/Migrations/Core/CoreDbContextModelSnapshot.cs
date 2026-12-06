@@ -117,6 +117,37 @@ namespace Bss.Dal.Migrations.Migrations.Core
                     b.ToTable("AthleteMeasureValues");
                 });
 
+            modelBuilder.Entity("Bss.Athletes.Models.AthleteShareLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AthleteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("CodeHash")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AthleteId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_AthleteShareLinks_AthleteId_Active")
+                        .HasFilter("\"RevokedAt\" IS NULL");
+
+                    b.HasIndex("CodeHash")
+                        .IsUnique();
+
+                    b.ToTable("AthleteShareLinks", (string)null);
+                });
+
             modelBuilder.Entity("Bss.CombineDay.Models.CombineDayRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -519,6 +550,15 @@ namespace Bss.Dal.Migrations.Migrations.Core
                 });
 
             modelBuilder.Entity("Bss.Athletes.Models.AthleteMeasureValue", b =>
+                {
+                    b.HasOne("Bss.Athletes.Models.Athlete", null)
+                        .WithMany()
+                        .HasForeignKey("AthleteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Bss.Athletes.Models.AthleteShareLink", b =>
                 {
                     b.HasOne("Bss.Athletes.Models.Athlete", null)
                         .WithMany()

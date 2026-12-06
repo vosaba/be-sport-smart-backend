@@ -26,7 +26,7 @@ public class CombineDayMigrationTests
         var migrator = context.GetService<IMigrator>();
 
         await migrator.MigrateAsync();
-        (await context.Database.GetAppliedMigrationsAsync()).Last().ShouldBe(AddCombineDay);
+        (await context.Database.GetAppliedMigrationsAsync()).ShouldContain(AddCombineDay);
 
         var statements = Statements(migrator.GenerateScript(AddNotifications, AddCombineDay));
         statements.Count.ShouldBe(7, string.Join("\n", statements));

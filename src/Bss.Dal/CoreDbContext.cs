@@ -26,6 +26,8 @@ public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IA
 
     public DbSet<AthleteMeasureValue> AthleteMeasureValues => Set<AthleteMeasureValue>();
 
+    public DbSet<AthleteShareLink> AthleteShareLinks => Set<AthleteShareLink>();
+
     public DbSet<EmailOutboxItem> EmailOutboxItems => Set<EmailOutboxItem>();
 
     public DbSet<Notification> Notifications => Set<Notification>();
@@ -50,6 +52,8 @@ public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IA
     IQueryable<Athlete> IAthletesDbContext.Athletes => Athletes.AsQueryable();
 
     IQueryable<AthleteMeasureValue> IAthletesDbContext.AthleteMeasureValues => AthleteMeasureValues.AsQueryable();
+
+    IQueryable<AthleteShareLink> IAthletesDbContext.AthleteShareLinks => AthleteShareLinks.AsQueryable();
 
     IQueryable<EmailOutboxItem> INotificationsDbContext.EmailOutboxItems => EmailOutboxItems.AsQueryable();
 

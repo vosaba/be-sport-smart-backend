@@ -13,6 +13,9 @@ public interface IAthletesDbContext
 
     IQueryable<AthleteMeasureValue> AthleteMeasureValues { get; }
 
+    /// <summary>Read-only links to an athlete's card (G6-C5); only code hashes are stored.</summary>
+    IQueryable<AthleteShareLink> AthleteShareLinks { get; }
+
     void Push<T>(T entity);
 
     void Delete<T>(T entity);
