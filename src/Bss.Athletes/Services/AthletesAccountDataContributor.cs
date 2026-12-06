@@ -5,12 +5,16 @@ using Microsoft.EntityFrameworkCore;
 namespace Bss.Athletes.Services;
 
 /// <summary>
-/// Section "athletes" of "download my data" and account deletion (G4-C2 adds the commands that run every
-/// contributor): every athlete with every value row; deletion removes the parent's athletes (values cascade).
+/// Section "athletes" of "download my data" and account deletion (G4-C2): every athlete with every value row;
+/// deletion removes the parent's athletes (values cascade). Runs last (<see cref="IAccountDataContributor.AthletesOrder"/>),
+/// so modules whose rows point at athletes still see them while they clean up. The athlete's id is exported so other
+/// sections that name an athlete id (notifications, Combine Day tickets) can be matched to the athlete in the file.
 /// </summary>
 internal class AthletesAccountDataContributor(IAthletesDbContext dbContext) : IAccountDataContributor
 {
     public string Section => "athletes";
+
+    public int Order => IAccountDataContributor.AthletesOrder;
 
     public async Task<object?> ExportAsync(Guid userId, CancellationToken ct)
     {
@@ -29,6 +33,7 @@ internal class AthletesAccountDataContributor(IAthletesDbContext dbContext) : IA
 
         return athletes.Select(x => new
         {
+            id = x.Id,
             name = x.Name,
             birthYear = x.BirthYear,
             birthMonth = x.BirthMonth,

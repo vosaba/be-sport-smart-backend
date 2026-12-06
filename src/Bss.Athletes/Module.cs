@@ -24,6 +24,7 @@ public class Module
         services.AddScoped<IAthleteValueWriter, AthleteValueWriter>();
         services.AddScoped<IAthleteEvaluationService, AthleteEvaluationService>();
         services.AddScoped<IAccountDataContributor, AthletesAccountDataContributor>();
+        services.AddScoped<IAccountData, AccountData>();
         services.AddScoped<NotificationSuppression>();
 
         // G5 replaces the default (its AddScoped wins whether its module comes before or after this one).

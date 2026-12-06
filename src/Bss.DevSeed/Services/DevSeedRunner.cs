@@ -15,8 +15,9 @@ namespace Bss.DevSeed.Services;
 /// <see cref="IDevSeedContributor"/>.
 /// - Find-or-create by the seed's .test emails: a second run adds nothing; it never reads, changes or deletes a row
 ///   of any other account (the local database is a copy of production with real users).
-/// - Reseed: deletes the seed accounts (through every <see cref="IAccountDataContributor"/>, with notifications
-///   suppressed) and creates them again, dated from today.
+/// - Reseed: deletes the seed accounts (through every <see cref="IAccountDataContributor"/>, run by
+///   <see cref="IAccountData"/> in one core transaction, with notifications suppressed) and creates them again, dated
+///   from today.
 /// - Passwords: generated on the first run and kept in the credentials file; reseed reuses them.
 /// Logs carry counts only: no names, no passwords.
 /// </summary>
@@ -27,7 +28,7 @@ public sealed class DevSeedRunner(
     UserManager<ApplicationUser> users,
     IAthletesDbContext athletesDb,
     IAthleteValueWriter valueWriter,
-    IEnumerable<IAccountDataContributor> accountDataContributors,
+    IAccountData accountData,
     IEnumerable<IDevSeedContributor> seedContributors,
     NotificationSuppression notifications,
     TimeProvider timeProvider,
@@ -105,10 +106,7 @@ public sealed class DevSeedRunner(
                 continue;
             }
 
-            foreach (var contributor in accountDataContributors)
-            {
-                await contributor.DeleteAsync(user.Id, ct);
-            }
+            await accountData.DeleteAsync(user.Id, ct);
 
             Check(await users.DeleteAsync(user), "delete a seed account");
         }

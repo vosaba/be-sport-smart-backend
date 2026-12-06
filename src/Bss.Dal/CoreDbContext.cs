@@ -45,6 +45,9 @@ public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IA
     Task<IDbContextTransaction> INotificationsDbContext.BeginTransactionAsync(CancellationToken cancellationToken)
         => Database.BeginTransactionAsync(cancellationToken);
 
+    Task<IDbContextTransaction> IAthletesDbContext.BeginTransactionAsync(CancellationToken cancellationToken)
+        => Database.BeginTransactionAsync(cancellationToken);
+
     async Task<EmailOutboxItem?> INotificationsDbContext.ClaimNextDueEmailAsync(DateTime now, CancellationToken cancellationToken)
     {
         if (Database.CurrentTransaction == null)

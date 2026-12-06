@@ -21,16 +21,57 @@ public interface IAthleteDeletionGuard
 
 /// <summary>
 /// A module that stores parent or athlete data adds its rows to "download my data" and removes them on account
-/// deletion (G4 runs every registered contributor; the dev seed's reseed uses them too).
+/// deletion. Register with <c>services.AddScoped&lt;IAccountDataContributor, ...&gt;()</c> in the module's Module.cs.
+/// <see cref="IAccountData"/> runs every contributor (G4-C2 ExportMyData and DeleteAccount; the dev seed's reseed).
+/// <para>
+/// <b>Export</b>: only this user's rows, as plain objects with camelCase names (the JSON file the parent downloads).
+/// Never another user's ids or data, staff notes, share codes, tokens, password hashes or security stamps. Return an
+/// empty list (not null) when the user has no rows, so the file still shows the section.
+/// </para>
+/// <para>
+/// <b>Delete</b>: runs inside one transaction on the shared core database with every other contributor, in
+/// <see cref="Order"/>. Stage changes on the module's DbContext interface (one <c>CoreDbContext</c>): the runner saves
+/// them all at the end. Calling SaveChanges or ExecuteDelete yourself is fine too; it joins the same transaction. If
+/// any contributor throws, nothing of any contributor is kept. Staged emails (e.g. G5's staff email when open Combine
+/// Day tickets are cancelled) are saved with the deletion, and only then. Account deletion does not run the
+/// <see cref="IAthleteDeletionGuard"/>s: cancel or remove your own rows here. Must be idempotent: a retry after a
+/// failure calls it again, and a second call finds nothing and does nothing. Never log names, emails or codes.
+/// </para>
 /// </summary>
 public interface IAccountDataContributor
 {
-    /// <summary>The section name in the export, e.g. "athletes", "combineDayRequests".</summary>
+    /// <summary>The order the "athletes" section runs in: after the default 0.</summary>
+    public const int AthletesOrder = 1000;
+
+    /// <summary>The section name in the export, e.g. "athletes", "combineDayRequests". Unique.</summary>
     string Section { get; }
+
+    /// <summary>
+    /// Lower runs first, both in the export file and on delete (ties: by <see cref="Section"/>). Default 0, so modules
+    /// whose rows point at athletes (Combine Day tickets, share links, notifications) run before the athletes section
+    /// (<see cref="AthletesOrder"/>) and still see the athletes while they clean up.
+    /// </summary>
+    int Order => 0;
 
     Task<object?> ExportAsync(Guid userId, CancellationToken ct);
 
     /// <summary>Removes the user's rows. Idempotent: a second call does nothing.</summary>
+    Task DeleteAsync(Guid userId, CancellationToken ct);
+}
+
+/// <summary>
+/// Runs every <see cref="IAccountDataContributor"/> (G4-C2). Core database only: the Identity account itself is
+/// deleted by the caller (DeleteAccount, the dev seed's reseed).
+/// </summary>
+public interface IAccountData
+{
+    /// <summary>Every contributor's section, in <see cref="IAccountDataContributor.Order"/>: section name → rows.</summary>
+    Task<IReadOnlyDictionary<string, object?>> ExportAsync(Guid userId, CancellationToken ct);
+
+    /// <summary>
+    /// Every contributor's delete, in order, in one core-database transaction ending in one SaveChanges: all or
+    /// nothing. Idempotent (every contributor is), so a retry after a failure finishes the job.
+    /// </summary>
     Task DeleteAsync(Guid userId, CancellationToken ct);
 }
 

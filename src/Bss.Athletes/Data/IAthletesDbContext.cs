@@ -1,4 +1,5 @@
 using Bss.Athletes.Models;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Bss.Athletes.Data;
 
@@ -20,4 +21,10 @@ public interface IAthletesDbContext
     void Detach<T>(T entity);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// A transaction on the shared core database (account deletion runs every contributor in one). Every module's
+    /// SaveChanges and ExecuteDelete on the shared context joins it until it ends.
+    /// </summary>
+    Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
 }
