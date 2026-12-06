@@ -23,7 +23,101 @@ namespace Bss.Dal.Migrations.Migrations.Core
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Bss.Component.Core.Data.Models.Computation", b =>
+            modelBuilder.Entity("Bss.Athletes.Models.Athlete", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("BirthMonth")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("BirthYear")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Colour")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime>("ConsentGivenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ConsentVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid>("ParentUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Plays")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentUserId");
+
+                    b.ToTable("Athletes");
+                });
+
+            modelBuilder.Entity("Bss.Athletes.Models.AthleteMeasureValue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AthleteId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MeasureName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateOnly>("MeasuredOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Notation")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Value")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AthleteId", "MeasureName", "MeasuredOn")
+                        .IsUnique();
+
+                    b.ToTable("AthleteMeasureValues");
+                });
+
+            modelBuilder.Entity("Bss.Core.Bl.Models.Computation", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -80,7 +174,7 @@ namespace Bss.Dal.Migrations.Migrations.Core
                     b.ToTable("Computations");
                 });
 
-            modelBuilder.Entity("Bss.Component.Core.Data.Models.Measure", b =>
+            modelBuilder.Entity("Bss.Core.Bl.Models.Measure", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -131,7 +225,7 @@ namespace Bss.Dal.Migrations.Migrations.Core
                     b.ToTable("Measures");
                 });
 
-            modelBuilder.Entity("Bss.Component.Core.Data.Models.UserMeasureValue", b =>
+            modelBuilder.Entity("Bss.UserValues.Models.UserMeasureValue", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -155,6 +249,15 @@ namespace Bss.Dal.Migrations.Migrations.Core
                     b.HasIndex("UserId");
 
                     b.ToTable("UserMeasureValues");
+                });
+
+            modelBuilder.Entity("Bss.Athletes.Models.AthleteMeasureValue", b =>
+                {
+                    b.HasOne("Bss.Athletes.Models.Athlete", null)
+                        .WithMany()
+                        .HasForeignKey("AthleteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

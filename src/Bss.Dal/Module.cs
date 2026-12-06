@@ -1,4 +1,6 @@
-﻿using Bss.Identity.Data;
+using Bss.Athletes.Data;
+using Bss.Identity.Data;
+using Bss.UserValues.Data;
 using Bss.Core.Bl.Data;
 using Bss.Dal.Configuration;
 using Microsoft.AspNetCore.Builder;
@@ -26,6 +28,12 @@ public class Module
                     .SetPostgresVersion(new Version(configuration.PostgresVersion))
                     .MigrationsAssembly(DbMigrationAssembly));
         });
+
+        // Every module's interface to the core database is the same scoped CoreDbContext instance, so what several
+        // modules stage in one request (a change, the guards' changes, outbox rows) is saved in one SaveChanges.
+        // (AddDbContext<IModuleDbContext, CoreDbContext> would create a second instance per request.)
+        services.AddScoped<IAthletesDbContext>(sp => (CoreDbContext)sp.GetRequiredService<ICoreDbContext>());
+        services.AddScoped<IUserValuesDbContext>(sp => (CoreDbContext)sp.GetRequiredService<ICoreDbContext>());
 
         services.AddDbContext<IIdentityDbContext, IdentityDbContext>((serviceProvider, options) =>
         {
