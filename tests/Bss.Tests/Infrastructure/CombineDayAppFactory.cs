@@ -20,8 +20,18 @@ namespace Bss.Tests.Infrastructure;
 /// every log line captured (Information and up). A test deletion guard (<see cref="FailingSave"/>) can make
 /// DeleteAthlete's one SaveChanges fail.
 /// </summary>
-public class CombineDayAppFactory() : EmailAppFactory("combine_day")
+public class CombineDayAppFactory : EmailAppFactory
 {
+    public CombineDayAppFactory()
+        : this("combine_day")
+    {
+    }
+
+    protected CombineDayAppFactory(string databaseName)
+        : base(databaseName)
+    {
+    }
+
     public const string Create = "combineDay/createCombineDayRequest";
     public const string List = "combineDay/getCombineDayRequests";
     public const string Ask = "combineDay/askCombineDayReschedule";
@@ -114,11 +124,12 @@ public class CombineDayAppFactory() : EmailAppFactory("combine_day")
         DateOnly? scheduledOn = null,
         TimeOnly? startTime = null,
         string? timeZoneId = null,
-        string? placeName = null)
+        string? placeName = null,
+        string? placeAddress = null)
         => ExecuteSqlAsync($"""
             UPDATE "CombineDayTickets" SET "Status" = '{status}',
               "ScheduledOn" = {Sql(scheduledOn?.ToString("yyyy-MM-dd"))}, "StartTime" = {Sql(startTime?.ToString("HH:mm"))},
-              "TimeZoneId" = {Sql(timeZoneId)}, "PlaceName" = {Sql(placeName)}
+              "TimeZoneId" = {Sql(timeZoneId)}, "PlaceName" = {Sql(placeName)}, "PlaceAddress" = {Sql(placeAddress)}
             WHERE "Id" = '{ticketId}'
             """);
 
@@ -182,4 +193,78 @@ public class CombineDaySeedAppFactory() : DevSeedAppFactory("combine_day_seed")
 public sealed class CombineDaySeedCollection : ICollectionFixture<CombineDaySeedAppFactory>
 {
     public const string Name = "CombineDaySeed";
+}
+
+/// <summary>
+/// The Combine Day app for G5-C6 (staff side and reminder) on a database of its own, so a test can empty the Combine Day
+/// tables first (<see cref="ClearCombineDayAsync"/>) and check the staff list's order and counts exactly.
+/// </summary>
+public class CombineDayStaffAppFactory() : CombineDayAppFactory("combine_day_staff")
+{
+    public const string StaffList = "combineDay/staffGetCombineDayRequests";
+    public const string StaffGet = "combineDay/staffGetCombineDayRequest";
+    public const string StaffContacted = "combineDay/staffMarkCombineDayContacted";
+    public const string StaffConfirm = "combineDay/staffConfirmCombineDayTickets";
+    public const string StaffCancel = "combineDay/staffCancelCombineDayTickets";
+
+    public static readonly string[] StaffRoutes = [StaffList, StaffGet, StaffContacted, StaffConfirm, StaffCancel];
+
+    /// <summary>
+    /// A staff account as the dev seed makes it: Admin only (the User role removed), signed in again so the cookie
+    /// carries the roles. Returns the client and the staff user id.
+    /// </summary>
+    public async Task<(HttpClient Client, Guid UserId)> NewStaffAsync()
+    {
+        var admin = await CreateHttpsClient().SignInAsNewAdminAsync(this);
+        Guid id;
+        using (var scope = Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<Bss.Identity.Models.ApplicationUser>>();
+            var user = (await users.FindByEmailAsync(admin.Email))!;
+            (await users.RemoveFromRoleAsync(user, "User")).Succeeded.ShouldBeTrue();
+            id = user.Id;
+        }
+
+        await admin.Client.SignInAsync(admin.Email, admin.Password);
+        return (admin.Client, id);
+    }
+
+    /// <summary>Empties the Combine Day tables, the notifications and the outbox (each list test starts from nothing).</summary>
+    public async Task ClearCombineDayAsync()
+    {
+        await ExecuteSqlAsync("""DELETE FROM "CombineDayTickets"; DELETE FROM "CombineDayRequests"; DELETE FROM "Notifications";""");
+        await ResetEmailAsync();
+    }
+
+    /// <summary>Runs CombineDayReminderJob once in its own scope, as the durable server would, with the clock at <paramref name="nowUtc"/>.</summary>
+    public async Task RunReminderAsync(DateTimeOffset nowUtc)
+    {
+        using var clock = Clock.Set(nowUtc);
+        using (var scope = Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<Bss.CombineDay.Jobs.CombineDayReminderJob>().ExecuteAsync(CancellationToken.None);
+        }
+
+        while (await DispatchAsync() > 0)
+        {
+        }
+    }
+
+    /// <summary>Sends every queued email (with the clock as it is).</summary>
+    public async Task DispatchAllAsync()
+    {
+        while (await DispatchAsync() > 0)
+        {
+        }
+    }
+
+    /// <summary>Sets a ticket's reminder time straight in the database.</summary>
+    public Task SetReminderSentAsync(Guid ticketId, DateTime? at)
+        => ExecuteSqlAsync($"""UPDATE "CombineDayTickets" SET "ReminderSentAt" = {(at is null ? "NULL" : $"'{at.Value:yyyy-MM-dd HH:mm:ss}+00'")} WHERE "Id" = '{ticketId}'""");
+}
+
+[CollectionDefinition(Name)]
+public sealed class CombineDayStaffCollection : ICollectionFixture<CombineDayStaffAppFactory>
+{
+    public const string Name = "CombineDayStaff";
 }
