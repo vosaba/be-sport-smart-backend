@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Email templates (G5-C3): <name>.subject.txt, .html and .txt, registered with AddOutboxEmail. -->
+    <EmbeddedResource Include="Emails\*.html;Emails\*.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Bss.Athletes\Bss.Athletes.csproj" />
     <ProjectReference Include="..\Bss.Infrastructure\Bss.Infrastructure.csproj" />
   </ItemGroup>

@@ -2,6 +2,7 @@ using Bss.Athletes.Data;
 using Bss.Identity.PasswordReset;
 using Bss.Infrastructure.Email.Abstractions;
 using Bss.Notifications.Abstractions;
+using Bss.Notifications.Emails;
 using Bss.Notifications.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +12,8 @@ namespace Bss.Tests.Infrastructure;
 /// <summary>
 /// Templates that exist only in the tests (Email/Templates) and the drafts of the designed emails (Email/Drafts).
 /// The app itself registers no template in G5-C2: each later chunk registers its own and its draft moves out of
-/// Email/Drafts into <see cref="AppTemplates"/> (G6-C1: <c>password-reset</c>, in Bss.Identity).
+/// Email/Drafts into <see cref="AppTemplates"/> (G6-C1: <c>password-reset</c>, in Bss.Identity; G5-C3:
+/// <c>measure-again</c>, in Bss.Notifications).
 /// </summary>
 public static class EmailTestTemplates
 {
@@ -28,7 +30,6 @@ public static class EmailTestTemplates
         ["combine-day-moved"] = EmailCategory.CombineDay,
         ["combine-day-cancelled"] = EmailCategory.CombineDay,
         ["combine-day-results"] = EmailCategory.CombineDay,
-        ["measure-again"] = EmailCategory.MeasureAgain,
         ["staff-combine-day-new"] = EmailCategory.Staff,
         ["staff-combine-day-changed"] = EmailCategory.Staff,
     };
@@ -37,6 +38,7 @@ public static class EmailTestTemplates
     public static readonly IReadOnlyDictionary<string, EmailCategory> AppTemplates = new Dictionary<string, EmailCategory>
     {
         [PasswordResetEmail.TemplateName] = EmailCategory.Account,
+        [MeasureAgainEmail.TemplateName] = EmailCategory.MeasureAgain,
     };
 
     /// <summary>Every designed email: the drafts and the app's own.</summary>
@@ -66,6 +68,7 @@ public static class EmailTestTemplates
     {
         RegisterDrafts(services);
         services.AddPasswordResetTemplate();
+        services.AddMeasureAgainTemplate();
     }
 }
 

@@ -1,0 +1,3 @@
+namespace Bss.Notifications.Commands.GetNotificationPreferences;
+
+public class GetNotificationPreferencesRequest;

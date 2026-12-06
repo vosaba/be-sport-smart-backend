@@ -16,6 +16,12 @@
     "BatchSize": 20,
     "KeepFinishedDays": 30
   },
+  "Notifications": {
+    "ListDays": 90,
+    "ListMax": 50,
+    "MarkReadMax": 200,
+    "KeepDays": 180
+  },
   "Frontend": {
     "BaseUrl": "http://localhost:5174"
   },
@@ -50,6 +56,16 @@
       {
         "Name": "EmailOutboxCleanupJob",
         "CronExpression": "30 3 * * *",
+        "Storage": "Durable"
+      },
+      {
+        "Name": "MeasureAgainJob",
+        "CronExpression": "0 14 * * *",
+        "Storage": "Durable"
+      },
+      {
+        "Name": "NotificationCleanupJob",
+        "CronExpression": "45 3 * * *",
         "Storage": "Durable"
       }
     ],

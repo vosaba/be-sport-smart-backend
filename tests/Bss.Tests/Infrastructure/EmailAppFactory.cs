@@ -49,6 +49,9 @@ public class EmailAppFactory : BssAppFactory
     /// <summary>Stands in for G5-C3's stored settings: a test turns a parent's category off.</summary>
     public TestEmailPreferences Preferences { get; } = new();
 
+    /// <summary>False: the app's stored settings (G5-C3) decide, not <see cref="Preferences"/>.</summary>
+    protected virtual bool UseTestPreferences => true;
+
     protected sealed override IDictionary<string, string?> ExtraSettings
     {
         get
@@ -78,7 +81,11 @@ public class EmailAppFactory : BssAppFactory
         {
             EmailTestTemplates.Register(services);
             services.AddSingleton(Preferences);
-            services.AddScoped<IEmailPreferences>(sp => sp.GetRequiredService<TestEmailPreferences>());
+            if (UseTestPreferences)
+            {
+                services.AddScoped<IEmailPreferences>(sp => sp.GetRequiredService<TestEmailPreferences>());
+            }
+
             if (UseCapturedTransport)
             {
                 services.UseCapturedEmail();
