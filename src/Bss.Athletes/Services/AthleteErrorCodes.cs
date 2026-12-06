@@ -23,6 +23,12 @@ public static class AthleteErrorCodes
     public const string ValueAndNotation = "ValueAndNotation";
     public const string MeasuredOnInvalid = "MeasuredOnInvalid";
     public const string DuplicateValue = "DuplicateValue";
+
+    /// <summary>
+    /// CreateAthleteShareLink without <c>replace</c> while the athlete's read-only link is on (G6-C5). errorData:
+    /// <c>createdOn</c> (YYYY-MM-DD) when known.
+    /// </summary>
+    public const string ShareLinkActive = "ShareLinkActive";
 }
 
 /// <summary><c>errorData.reason</c> of a <see cref="AthleteErrorCodes.PlaysInvalid"/> answer.</summary>

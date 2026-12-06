@@ -27,6 +27,14 @@ public class Module
         services.AddScoped<IAccountData, AccountData>();
         services.AddScoped<NotificationSuppression>();
 
+        // Read-only links (G6-C5).
+        services.AddSingleton<IShareCodeRandom, CryptoShareCodeRandom>();
+        services.AddSingleton<ShareCodes>();
+        services.AddScoped<AthleteShareLinks>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<SharedLinkHeaders>();
+        services.AddScoped<IAccountDataContributor, ShareLinksAccountDataContributor>();
+
         // G5 replaces the default (its AddScoped wins whether its module comes before or after this one).
         services.TryAddScoped<IOpenCombineDayLookup, NullOpenCombineDayLookup>();
 

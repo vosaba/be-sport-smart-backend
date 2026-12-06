@@ -16,6 +16,9 @@ public class AthleteOwnershipTests(AthletesAppFactory factory)
         { "athletes/evaluateAthlete", id => new { athleteId = id } },
         { "athletes/updateAthlete", id => new { athleteId = id, name = "Taken", birthYear = DateTime.UtcNow.Year - 12, birthMonth = 3, gender = "Male", colour = "red", plays = Array.Empty<object>() } },
         { "athletes/deleteAthlete", id => new { athleteId = id, cancelOpenCombineDay = true } },
+        { "athletes/getAthleteShareLink", id => new { athleteId = id } },
+        { "athletes/createAthleteShareLink", id => new { athleteId = id, replace = true } },
+        { "athletes/revokeAthleteShareLink", id => new { athleteId = id } },
     };
 
     [Theory]

@@ -23,6 +23,7 @@ public class Module(IHostEnvironment environment)
         services.AddScoped<LocalFacilityMeasuresStep>();
         services.AddScoped<DevSeedRunner>();
         services.AddScoped<Bss.Athletes.Abstractions.IDevSeedContributor, SeedDisplayNameContributor>();
+        services.AddScoped<Bss.Athletes.Abstractions.IDevSeedContributor, SeedShareLinkContributor>();
         services.AddCommands<Module>(nameof(DevSeed));
 
         // Tests run the seed themselves (after their own start-up jobs).

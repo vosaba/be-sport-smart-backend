@@ -125,7 +125,7 @@ public class AccountDataTests(AccountDataAppFactory factory)
         ((bool)account["hasPassword"]!).ShouldBeTrue();
 
         var sections = (JObject)file["sections"]!;
-        sections.Properties().Select(x => x.Name).ToArray().ShouldBe(new[] { "combineDayRequests", "legacyMeasureValues", "notifications", "athletes", ProbeAccountDataContributor.Name });
+        sections.Properties().Select(x => x.Name).ToArray().ShouldBe(new[] { "combineDayRequests", "legacyMeasureValues", "notifications", "shareLinks", "athletes", ProbeAccountDataContributor.Name });
 
         var legacy = sections["legacyMeasureValues"]!.ShouldHaveSingleItem();
         ((string?)legacy["measure"]).ShouldBe(C.Height);

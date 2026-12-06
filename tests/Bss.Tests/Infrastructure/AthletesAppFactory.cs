@@ -12,8 +12,19 @@ namespace Bss.Tests.Infrastructure;
 /// The app with <see cref="AthletesTestCatalogue"/> (production measure names, made-up formulas), own databases, and a
 /// test deletion guard standing in for G5's Combine Day guard.
 /// </summary>
-public class AthletesAppFactory() : BssAppFactory("athletes")
+public class AthletesAppFactory : BssAppFactory
 {
+    public AthletesAppFactory()
+        : this("athletes")
+    {
+    }
+
+    /// <summary>For a derived factory with its own databases (one public constructor only: xUnit fixtures need it).</summary>
+    protected AthletesAppFactory(string databaseName)
+        : base(databaseName)
+    {
+    }
+
     public TestDeletionGuard DeletionGuard { get; } = new();
 
     protected override Task SeedCoreAsync() => AthletesTestCatalogue.SeedAsync(Services);

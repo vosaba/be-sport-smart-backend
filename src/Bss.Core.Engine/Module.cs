@@ -1,5 +1,6 @@
 using Bss.Core.Bl.Enums;
 using Bss.Core.Engine.Jobs;
+using Bss.Core.Engine.Services.AvailableMeasures;
 using Bss.Core.Engine.Services.ComputationEngines;
 using Bss.Core.Engine.Services.ComputationEvaluation;
 using Bss.Core.Engine.Services.ComputationRequirements;
@@ -23,6 +24,7 @@ public class Module
         services.AddSingleton<IComputationRequirementService, ComputationRequirementService>();
         services.AddScoped<IComputationEvaluationService, ComputationEvaluationService>();
         services.AddScoped<IMeasurePointsService, MeasurePointsService>();
+        services.AddScoped<IAvailableMeasuresService, AvailableMeasuresService>();
         services.AddSingleton<ISportCatalogService, SportCatalogService>();
         services.AddSingleton<ISportProfileService, SportProfileService>();
         services.AddSingleton<ISportProfilesRetryScheduler, SportProfilesRetryScheduler>();

@@ -1,5 +1,6 @@
 using System.Net;
 using Bss.Athletes.Abstractions;
+using Bss.Athletes.Models;
 using Bss.Core.Bl.Data;
 using Bss.Core.Bl.Enums;
 using Bss.Core.Engine.Services.SportCatalog;
@@ -139,6 +140,44 @@ public class DevSeedTests(DevSeedAppFactory factory)
         ((string)otherValues.Latest(C.Height)!["value"]!).ShouldBe("150");
     }
 
+    /// <summary>Another parent's athlete with a read-only link (T1b), checked again after the reseed (T5b).</summary>
+    private static Guid _otherLinkedAthlete;
+
+    private async Task<List<AthleteShareLink>> LinksAsync(Guid athleteId)
+    {
+        using var scope = factory.Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<CoreDbContext>().AthleteShareLinks.AsNoTracking()
+            .Where(x => x.AthleteId == athleteId).ToListAsync();
+    }
+
+    [Fact]
+    public async Task T1b_Leos_read_only_link_is_on_from_the_seed_day_and_a_second_run_touches_no_link()
+    {
+        var other = await factory.CreateHttpsClient().SignInAsNewParentAsync();
+        _otherLinkedAthlete = await other.Client.CreateAthleteIdAsync(NewAthlete(name: "Leo"));
+        var otherCode = (string)(await other.Client.CallForJsonAsync("athletes/createAthleteShareLink", new { athleteId = _otherLinkedAthlete }))!["code"]!;
+        var otherBefore = (await LinksAsync(_otherLinkedAthlete)).ShouldHaveSingleItem();
+
+        var first = factory.Recorder.Contexts[0];
+        var leoLink = (await LinksAsync(first.Athletes["Leo"].Id)).ShouldHaveSingleItem();
+        leoLink.RevokedAt.ShouldBeNull();
+        DateOnly.FromDateTime(leoLink.CreatedAt).ShouldBe(SeedDay);
+        (await LinksAsync(first.Athletes["Mia"].Id)).ShouldBeEmpty();
+        (await LinksAsync(first.Athletes["Ava"].Id)).ShouldBeEmpty();
+
+        await RunSeedAsync(reseed: false, SeedDay.AddDays(3));
+
+        (await LinksAsync(first.Athletes["Leo"].Id)).ShouldHaveSingleItem().Id.ShouldBe(leoLink.Id);
+        var otherAfter = (await LinksAsync(_otherLinkedAthlete)).ShouldHaveSingleItem();
+        (otherAfter.Id, otherAfter.CreatedAt, otherAfter.RevokedAt).ShouldBe((otherBefore.Id, otherBefore.CreatedAt, otherBefore.RevokedAt));
+        using var open = await factory.CreateHttpsClient().CallAsync("athletes/getSharedAthlete", new { code = otherCode });
+        open.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var dana = await SignInAsync("SEED_PARENT_EMAIL", "SEED_PARENT_PASSWORD");
+        var state = (await dana.CallForJsonAsync("athletes/getAthleteShareLink", new { athleteId = first.Athletes["Leo"].Id }))!;
+        ((bool)state["active"]!).ShouldBeTrue();
+    }
+
     [Fact]
     public async Task T2_a_second_run_adds_nothing_and_keeps_the_passwords()
     {
@@ -233,6 +272,20 @@ public class DevSeedTests(DevSeedAppFactory factory)
         family.Select(x => (string)x["latest"]!["lastHeightOn"]!).ShouldBe(["2026-10-22", "2026-10-22", "2026-10-15"]);
 
         (await other.Client.CallForJsonAsync("athletes/getAthletes"))!["athletes"]!.Count().ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task T5b_after_a_reseed_the_new_Leo_has_a_new_link_and_other_links_are_untouched()
+    {
+        var oldLeo = factory.Recorder.Contexts[0].Athletes["Leo"].Id;
+        var newContext = factory.Recorder.Contexts.Last();
+        newContext.IsReseed.ShouldBeTrue();
+
+        (await LinksAsync(oldLeo)).ShouldBeEmpty();
+        var link = (await LinksAsync(newContext.Athletes["Leo"].Id)).ShouldHaveSingleItem();
+        link.RevokedAt.ShouldBeNull();
+        DateOnly.FromDateTime(link.CreatedAt).ShouldBe(newContext.Today);
+        (await LinksAsync(_otherLinkedAthlete)).ShouldHaveSingleItem().RevokedAt.ShouldBeNull();
     }
 
     [Fact]
