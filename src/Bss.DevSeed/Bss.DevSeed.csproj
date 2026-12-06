@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bss.Athletes\Bss.Athletes.csproj" />
+    <ProjectReference Include="..\Bss.Identity\Bss.Identity.csproj" />
+    <ProjectReference Include="..\Bss.Infrastructure\Bss.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

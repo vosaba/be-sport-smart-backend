@@ -10,7 +10,8 @@ await Application.Run(
     typeof(Bss.Identity.Module),
     typeof(Bss.Dal.Module),
     typeof(Bss.Dal.Migrations.Module),
-    typeof(Bss.SendGrid.Module));
+    typeof(Bss.SendGrid.Module),
+    typeof(Bss.DevSeed.Module));
 
 // Makes the entry point visible to the tests (WebApplicationFactory<Program>).
 public partial class Program;
