@@ -11,8 +11,19 @@ namespace Bss.Tests.Infrastructure;
 /// folder, and the catalogue as production has it today (shuttle_run, throw and kick NoRestriction), so the tests see
 /// the seed's local Facility step. Test contributors record what the seed hands to other modules.
 /// </summary>
-public class DevSeedAppFactory() : BssAppFactory("seed")
+public class DevSeedAppFactory : BssAppFactory
 {
+    public DevSeedAppFactory()
+        : this("seed")
+    {
+    }
+
+    /// <summary>For another seed test class on its own database.</summary>
+    protected DevSeedAppFactory(string databaseName)
+        : base(databaseName)
+    {
+    }
+
     public string CredentialsFile { get; } =
         Path.Combine(Directory.CreateTempSubdirectory("bss-seed-").FullName, ".seed-credentials");
 

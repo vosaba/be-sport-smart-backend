@@ -34,6 +34,6 @@ public sealed record AthleteLatestSummaryDto
     /// <summary>YYYY-MM-DD of the newest height with a value (Not sure / Didn't test rows ignored); null without one.</summary>
     public DateOnly? LastHeightOn { get; init; }
 
-    /// <summary>YYYY-MM-DD of the athlete's open Combine Day request; always null until G5.</summary>
+    /// <summary>YYYY-MM-DD of the athlete's open Combine Day request (the request date, G5-C5); null without one.</summary>
     public DateOnly? OpenCombineDayRequestOn { get; init; }
 }

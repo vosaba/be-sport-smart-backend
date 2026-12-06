@@ -38,7 +38,8 @@ public class CombineDayRequest
         Phone = phone;
         CreatedAt = now;
         UpdatedAt = now;
-        Tickets = athleteIds.Select(x => new CombineDayTicket(Id, x, now)).ToList();
+        // One microsecond apart (the database keeps microseconds), so ordering by CreatedAt gives the order chosen.
+        Tickets = athleteIds.Select((x, i) => new CombineDayTicket(Id, x, now.AddTicks(i * 10))).ToList();
     }
 
     public Guid Id { get; private set; }
