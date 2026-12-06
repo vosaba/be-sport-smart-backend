@@ -2,9 +2,13 @@ using Bss.Identity.Data;
 using Bss.Identity.Models;
 using Bss.Identity.Services;
 using Microsoft.AspNetCore.Identity;
+using Bss.Infrastructure.RateLimiting.Abstractions;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Bss.Identity.Commands.SignIn;
 
+// Sign-in limit (G6-C1): 10 per minute per client address; SignInSwaggerHandler inherits it.
+[EnableRateLimiting(RateLimitPolicies.SignIn)]
 public class SignInHandler(
     SignInManager<ApplicationUser> signInManager,
     IIdentityDbContext identityDbContext,

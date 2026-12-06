@@ -5,6 +5,7 @@ using Bss.Identity.Enums;
 using Bss.Identity.Extensions;
 using Bss.Identity.Jobs;
 using Bss.Identity.Models;
+using Bss.Identity.PasswordReset;
 using Bss.Identity.Services;
 using Bss.Infrastructure.Commands;
 using Bss.Infrastructure.Configuration;
@@ -43,7 +44,8 @@ public class Module(IConfiguration configuration, IHostEnvironment environment)
 
             githubOptions.Events = new OAuthEvents
             {
-                OnCreatingTicket = OAuthTicketHandlers.OnCreatingOAuthTicket
+                OnCreatingTicket = OAuthTicketHandlers.OnCreatingOAuthTicket,
+                OnRemoteFailure = OAuthTicketHandlers.OnRemoteFailure,
             };
         })
         .AddGoogle(SupportedOAuthProviders.Google.ToString(), googleOptions =>
@@ -56,7 +58,8 @@ public class Module(IConfiguration configuration, IHostEnvironment environment)
 
             googleOptions.Events = new OAuthEvents
             {
-                OnCreatingTicket = OAuthTicketHandlers.OnCreatingOAuthTicket
+                OnCreatingTicket = OAuthTicketHandlers.OnCreatingOAuthTicket,
+                OnRemoteFailure = OAuthTicketHandlers.OnRemoteFailure,
             };
         })
         .AddJwtBearer(options =>
@@ -77,7 +80,11 @@ public class Module(IConfiguration configuration, IHostEnvironment environment)
         });
 
         services.AddIdentity<ApplicationUser, ApplicationUserRole>()
-            .AddEntityFrameworkStores<ApplicationUser, ApplicationUserRole, IIdentityDbContext>();
+            .AddEntityFrameworkStores<ApplicationUser, ApplicationUserRole, IIdentityDbContext>()
+            .AddDefaultTokenProviders();
+
+        // Password reset (G6-C1): token lifespan, the reset email job and its template.
+        services.AddPasswordReset();
 
         // Sign-in freshness: the security stamp is checked on every request, so a password change, "sign out
         // everywhere" or account deletion ends every other session at once (the default lets a cookie live on for up

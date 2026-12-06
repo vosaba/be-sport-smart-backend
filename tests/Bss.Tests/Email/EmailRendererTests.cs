@@ -149,7 +149,7 @@ public partial class EmailRendererTests(EmailAppFactory factory)
     [Fact]
     public void No_registered_subject_can_show_a_name()
     {
-        Renderer.Templates.Count.ShouldBeGreaterThanOrEqualTo(EmailTestTemplates.Drafts.Count + 3);
+        Renderer.Templates.Count.ShouldBeGreaterThanOrEqualTo(EmailTestTemplates.Designed.Count + 3);
 
         foreach (var template in Renderer.Templates)
         {

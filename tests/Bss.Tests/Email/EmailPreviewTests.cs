@@ -94,11 +94,11 @@ public class EmailPreviewTests
         using var email = EmailServices.Build(
             "Testing",
             new Dictionary<string, string?> { ["Frontend:BaseUrl"] = Site },
-            EmailTestTemplates.RegisterDrafts);
+            EmailTestTemplates.RegisterDesigned);
         var renderer = email.Get<IEmailRenderer>();
         var samples = Samples();
 
-        samples.Keys.ShouldBe(EmailTestTemplates.Drafts.Keys, ignoreOrder: true);
+        samples.Keys.ShouldBe(EmailTestTemplates.Designed.Keys, ignoreOrder: true);
 
         var rendered = new List<RenderedEmail>();
         foreach (var (name, model) in samples)
@@ -111,7 +111,7 @@ public class EmailPreviewTests
                 result.Subject.ShouldNotContain(child);
             }
 
-            var notification = EmailTestTemplates.Drafts[name].IsParentNotification();
+            var notification = EmailTestTemplates.Designed[name].IsParentNotification();
             result.Html.Contains("/unsubscribe#t=").ShouldBe(notification, name);
             result.Text.Contains("/unsubscribe#t=").ShouldBe(notification, name);
         }

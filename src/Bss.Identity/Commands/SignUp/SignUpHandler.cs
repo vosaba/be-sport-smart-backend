@@ -3,9 +3,13 @@ using Bss.Identity.Models;
 using Bss.Infrastructure.Errors.Abstractions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Bss.Infrastructure.RateLimiting.Abstractions;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Bss.Identity.Commands.SignUp;
 
+// Sign-in limit (G6-C1): 10 per minute per client address.
+[EnableRateLimiting(RateLimitPolicies.SignIn)]
 public class SignUpHandler(UserManager<ApplicationUser> userManager)
 {
     [ProducesResponseType(typeof(OperationErrorResult), 400)]
