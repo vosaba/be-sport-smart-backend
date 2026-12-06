@@ -33,7 +33,11 @@ public sealed record CombineDayRequestDto
     /// <summary>One per athlete, in the order they were added.</summary>
     public required CombineDayTicketDto[] Tickets { get; init; }
 
-    public static CombineDayRequestDto From(CombineDayRequest request) => new()
+    /// <param name="results">
+    /// The coach results of the request's Completed tickets (<c>CombineDayResults.ForParentAsync</c>); a ticket not in it
+    /// gets null.
+    /// </param>
+    public static CombineDayRequestDto From(CombineDayRequest request, IReadOnlyDictionary<Guid, CombineDayTicketResultsDto>? results = null) => new()
     {
         Id = request.Id,
         CreatedAt = request.CreatedAt,
@@ -43,7 +47,9 @@ public sealed record CombineDayRequestDto
         PreferredDays = request.PreferredDays.ToArray(),
         Phone = request.Phone,
         Contacted = request.ContactedAt != null,
-        Tickets = request.Tickets.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).Select(CombineDayTicketDto.From).ToArray(),
+        Tickets = request.Tickets.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
+            .Select(x => CombineDayTicketDto.From(x, results?.GetValueOrDefault(x.Id)))
+            .ToArray(),
     };
 }
 
@@ -75,6 +81,12 @@ public sealed record CombineDayTicketDto
     /// <summary>When the coach's results were complete (G5-C7).</summary>
     public required DateTime? ResultsEnteredAt { get; init; }
 
+    /// <summary>
+    /// The coach's results once the ticket is Completed ("Mia's results are in": shuttle run, throw, kick with the day
+    /// measured); null before (partial results stay "on their way") and for other states (G5-C7).
+    /// </summary>
+    public required CombineDayTicketResultsDto? Results { get; init; }
+
     public required DateTime? CancelledAt { get; init; }
 
     /// <summary>ParentCancelled, NotInArea, CouldNotReach, AthleteDeleted, AccountClosed or Other.</summary>
@@ -83,7 +95,7 @@ public sealed record CombineDayTicketDto
     /// <summary>The parent's own reason when they cancelled: DateDoesntWork, NoLongerNeeded or Other.</summary>
     public required string? ParentReason { get; init; }
 
-    public static CombineDayTicketDto From(CombineDayTicket ticket) => new()
+    public static CombineDayTicketDto From(CombineDayTicket ticket, CombineDayTicketResultsDto? results) => new()
     {
         Id = ticket.Id,
         AthleteId = ticket.AthleteId,
@@ -95,6 +107,7 @@ public sealed record CombineDayTicketDto
         PlaceName = ticket.PlaceName,
         PlaceAddress = ticket.PlaceAddress,
         ResultsEnteredAt = ticket.ResultsEnteredAt,
+        Results = ticket.Status == CombineDayTicketStatus.Completed ? results : null,
         CancelledAt = ticket.CancelledAt,
         CancelReason = ticket.CancelReason?.ToString(),
         ParentReason = ticket.ParentReason?.ToString(),

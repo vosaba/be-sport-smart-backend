@@ -62,4 +62,69 @@ public static class CombineDayErrorCodes
 
     /// <summary>Confirm: the place name (1 to 100) or the address (1 to 200) is missing or too long. errorData: field, maxLength.</summary>
     public const string PlaceInvalid = "CombineDayPlaceInvalid";
+
+    /// <summary>
+    /// Results (G5-C7): the ticket is not Confirmed or Completed (requested, asked to move or cancelled: no visit to
+    /// record). errorData: ticketId, status.
+    /// </summary>
+    public const string TicketNotBooked = "TicketNotBooked";
+
+    /// <summary>Results (G5-C7): the ticket's athlete was deleted. errorData: ticketId.</summary>
+    public const string AthleteRemoved = "CombineDayAthleteRemoved";
+
+    /// <summary>
+    /// Results (G5-C7): the results list is wrong. errorData: field ("results"), reason (<see cref="ResultsInvalidReasons"/>),
+    /// and as the reason needs: index (0-based), measure, min, max, measures (the facility measures, comma-separated).
+    /// </summary>
+    public const string ResultsInvalid = "CombineDayResultsInvalid";
+
+    /// <summary>
+    /// Results (G5-C7): the day measured is wrong. errorData: field ("measuredOn"), reason
+    /// (<see cref="MeasuredOnInvalidReasons"/>), and earliest / latest (YYYY-MM-DD) or measuredOn (the ticket's day).
+    /// </summary>
+    public const string MeasuredOnInvalid = "CombineDayMeasuredOnInvalid";
+}
+
+/// <summary><c>errorData.reason</c> of <see cref="CombineDayErrorCodes.ResultsInvalid"/>.</summary>
+public static class ResultsInvalidReasons
+{
+    /// <summary>No result, or more than there are facility measures. errorData: min, max.</summary>
+    public const string Count = "Count";
+
+    /// <summary>A measure appears twice. errorData: index, measure.</summary>
+    public const string Duplicate = "Duplicate";
+
+    /// <summary>Not a facility measure (e.g. height). errorData: index, measure, measures.</summary>
+    public const string NotFacility = "NotFacility";
+
+    /// <summary>Neither a value nor DidntTest. errorData: index, measure.</summary>
+    public const string Missing = "Missing";
+
+    /// <summary>A value and a notation together. errorData: index, measure.</summary>
+    public const string ValueAndNotation = "ValueAndNotation";
+
+    /// <summary>A notation other than DidntTest (a coach is never "not sure"). errorData: index, measure.</summary>
+    public const string Notation = "Notation";
+
+    /// <summary>The value breaks the measure's rules (number, min, max). errorData: index, measure, min, max (empty when none).</summary>
+    public const string Value = "Value";
+}
+
+/// <summary><c>errorData.reason</c> of <see cref="CombineDayErrorCodes.MeasuredOnInvalid"/>.</summary>
+public static class MeasuredOnInvalidReasons
+{
+    /// <summary>Not YYYY-MM-DD. </summary>
+    public const string Format = "Format";
+
+    /// <summary>After today in the place's time zone. errorData: latest.</summary>
+    public const string Future = "Future";
+
+    /// <summary>Before the ticket's date (results come from the visit). errorData: earliest.</summary>
+    public const string BeforeVisit = "BeforeVisit";
+
+    /// <summary>The ticket already has results of another day; corrections use that day. errorData: measuredOn.</summary>
+    public const string Locked = "Locked";
+
+    /// <summary>Another Combine Day ticket of the athlete has its results on that day. errorData: measuredOn.</summary>
+    public const string OtherTicket = "OtherTicket";
 }

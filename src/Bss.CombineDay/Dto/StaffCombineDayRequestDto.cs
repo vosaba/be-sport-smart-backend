@@ -49,6 +49,7 @@ public sealed record StaffCombineDayRequestDto
         CombineDayRequest request,
         string? parentEmail,
         IReadOnlyDictionary<Guid, StaffCombineDayAthleteDto> athletes,
+        IReadOnlyDictionary<Guid, CombineDayTicketResultsDto> results,
         DateTime nowUtc) => new()
     {
         Id = request.Id,
@@ -65,7 +66,8 @@ public sealed record StaffCombineDayRequestDto
         StaffNote = request.StaffNote,
         Tickets = request.Tickets
             .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id)
-            .Select(x => StaffCombineDayTicketDto.From(x, x.AthleteId is { } id ? athletes.GetValueOrDefault(id) : null, nowUtc))
+            .Select(x => StaffCombineDayTicketDto.From(
+                x, x.AthleteId is { } id ? athletes.GetValueOrDefault(id) : null, results[x.Id], nowUtc))
             .ToArray(),
     };
 }
@@ -107,8 +109,15 @@ public sealed record StaffCombineDayTicketDto
     /// <summary>When "Combine Day is tomorrow" went out for the current date; a move resets it.</summary>
     public required DateTime? ReminderSentAt { get; init; }
 
-    /// <summary>When the coach's results were complete (G5-C7).</summary>
+    /// <summary>When the coach's results were complete and the ticket became Completed (G5-C7; "Completed · 21 Nov").</summary>
     public required DateTime? ResultsEnteredAt { get; init; }
+
+    /// <summary>
+    /// The coach's results so far (G5-C7), on every ticket: "1 of 3 results" (<c>entered</c> of <c>needed</c>), the values
+    /// and the day measured. The results form defaults "Measured on" to <c>results.measuredOn</c>, else
+    /// <see cref="ScheduledOn"/>.
+    /// </summary>
+    public required CombineDayTicketResultsDto Results { get; init; }
 
     public required DateTime? CancelledAt { get; init; }
 
@@ -120,7 +129,8 @@ public sealed record StaffCombineDayTicketDto
 
     public required DateTime CreatedAt { get; init; }
 
-    public static StaffCombineDayTicketDto From(CombineDayTicket ticket, StaffCombineDayAthleteDto? athlete, DateTime nowUtc) => new()
+    public static StaffCombineDayTicketDto From(
+        CombineDayTicket ticket, StaffCombineDayAthleteDto? athlete, CombineDayTicketResultsDto results, DateTime nowUtc) => new()
     {
         Id = ticket.Id,
         Athlete = athlete,
@@ -136,6 +146,7 @@ public sealed record StaffCombineDayTicketDto
         MovedAt = ticket.MovedAt,
         ReminderSentAt = ticket.ReminderSentAt,
         ResultsEnteredAt = ticket.ResultsEnteredAt,
+        Results = results,
         CancelledAt = ticket.CancelledAt,
         CancelReason = ticket.CancelReason?.ToString(),
         ParentReason = ticket.ParentReason?.ToString(),

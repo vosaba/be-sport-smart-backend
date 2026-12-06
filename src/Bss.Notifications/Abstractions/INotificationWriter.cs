@@ -107,6 +107,9 @@ public static class NotificationDataKeys
     public const string PreviousStartTime = "previousStartTime";
     public const string Reason = "reason";
 
+    /// <summary>CombineDayResultsIn: the day the coach measured (YYYY-MM-DD; G5-C7).</summary>
+    public const string MeasuredOn = "measuredOn";
+
     /// <summary>MeasureAgain: the date of the height that is due again (YYYY-MM-DD).</summary>
     public const string LastMeasuredOn = "lastMeasuredOn";
 
@@ -116,6 +119,6 @@ public static class NotificationDataKeys
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
         RequestId, TicketId, ScheduledOn, StartTime, TimeZoneId, StartsAtUtc, PlaceName, PreviousScheduledOn,
-        PreviousStartTime, Reason, LastMeasuredOn, DueOn,
+        PreviousStartTime, Reason, MeasuredOn, LastMeasuredOn, DueOn,
     };
 }

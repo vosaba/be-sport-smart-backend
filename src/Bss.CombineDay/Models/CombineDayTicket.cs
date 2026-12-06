@@ -62,8 +62,14 @@ public class CombineDayTicket
     /// <summary>When the "Combine Day is tomorrow" reminder went out (G5-C6; a move resets it).</summary>
     public DateTime? ReminderSentAt { get; private set; }
 
-    /// <summary>When the last of the three results was entered (G5-C7).</summary>
+    /// <summary>When the last of the three results was entered and the ticket became Completed (G5-C7); kept on corrections.</summary>
     public DateTime? ResultsEnteredAt { get; private set; }
+
+    /// <summary>
+    /// The day the coach measured (G5-C7), set by the first results save and the same for every later save: the ticket's
+    /// results are the athlete's Coach rows of the facility measures on this day (<c>CombineDayResults</c>).
+    /// </summary>
+    public DateOnly? ResultsMeasuredOn { get; private set; }
 
     public DateTime? CancelledAt { get; private set; }
 
@@ -165,6 +171,47 @@ public class CombineDayTicket
     {
         now = CombineDayTime.Stored(now);
         ReminderSentAt = now;
+        UpdatedAt = now;
+    }
+
+    /// <summary>True when staff may enter results: the ticket is Confirmed (results pending) or Completed (a correction).</summary>
+    public bool TakesResults => Status is CombineDayTicketStatus.Confirmed or CombineDayTicketStatus.Completed;
+
+    /// <summary>
+    /// Staff saved results measured on <paramref name="measuredOn"/> (G5-C7). The first save sets
+    /// <see cref="ResultsMeasuredOn"/>; a later save must use the same day (the caller checks).
+    /// </summary>
+    public void RecordResults(DateOnly measuredOn, DateTime now)
+    {
+        if (!TakesResults)
+        {
+            throw new InvalidOperationException($"Combine Day ticket {Id} is {Status}: no results.");
+        }
+
+        if (ResultsMeasuredOn is { } day && day != measuredOn)
+        {
+            throw new InvalidOperationException($"Combine Day ticket {Id} has results of another day.");
+        }
+
+        ResultsMeasuredOn = measuredOn;
+        Touch(now);
+    }
+
+    /// <summary>
+    /// Every facility measure has a result (G5-C7): the Confirmed ticket becomes Completed, with who and when. Only for a
+    /// Confirmed ticket (a Completed one stays as it is: a correction).
+    /// </summary>
+    public void Complete(Guid by, DateTime now)
+    {
+        if (Status != CombineDayTicketStatus.Confirmed)
+        {
+            throw new InvalidOperationException($"Combine Day ticket {Id} is {Status}, not Confirmed.");
+        }
+
+        now = CombineDayTime.Stored(now);
+        Status = CombineDayTicketStatus.Completed;
+        ResultsEnteredAt = now;
+        ResultsEnteredBy = by;
         UpdatedAt = now;
     }
 
