@@ -1,0 +1,235 @@
+{
+  "about": "The age rule, shared by the backend (Bss.Athletes AgeRule) and the frontend (src/domain/age.ts); same content in both repos. The profile has a birth year and month; the birthday counts from the 1st of the birth month. ageInMonths = (year - birthYear) * 12 + (month - birthMonth); ageYears (shown) = floor(ageInMonths / 12); the formulas get the age floored to the half year, floor(ageInMonths / 6) / 2, written as the age measure's option text, or null when it is not one of the options 8, 8.5 ... 18 (then the athlete is evaluated without age: profileWarnings ageOutOfRange). profileAllowed: Create/Update accept the birth date (half-year age within the age measure's MinValue 5 and MaxValue 18). today is an input: the server uses its UTC date, the browser its local date.",
+  "cases": [
+    {
+      "today": "2026-12-05",
+      "birthYear": 2012,
+      "birthMonth": 3,
+      "ageInMonths": 177,
+      "ageYears": 14,
+      "ageForFormulas": "14.5",
+      "profileAllowed": true,
+      "note": "Leo in the designs (G1-C2): 14"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2015,
+      "birthMonth": 8,
+      "ageInMonths": 136,
+      "ageYears": 11,
+      "ageForFormulas": "11",
+      "profileAllowed": true,
+      "note": "Mia in the designs (G1-C2): 11"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2017,
+      "birthMonth": 1,
+      "ageInMonths": 119,
+      "ageYears": 9,
+      "ageForFormulas": "9.5",
+      "profileAllowed": true,
+      "note": "Ava in the designs (G1-C2): 9"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2020,
+      "birthMonth": 3,
+      "ageInMonths": 81,
+      "ageYears": 6,
+      "ageForFormulas": null,
+      "profileAllowed": true,
+      "note": "G1-C2 example: 6, under the first age option (8)"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2014,
+      "birthMonth": 12,
+      "ageInMonths": 144,
+      "ageYears": 12,
+      "ageForFormulas": "12",
+      "profileAllowed": true,
+      "note": "birthday this month counts (from the 1st)"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2015,
+      "birthMonth": 1,
+      "ageInMonths": 143,
+      "ageYears": 11,
+      "ageForFormulas": "11.5",
+      "profileAllowed": true,
+      "note": "birthday next month: not yet"
+    },
+    {
+      "today": "2026-11-30",
+      "birthYear": 2014,
+      "birthMonth": 12,
+      "ageInMonths": 143,
+      "ageYears": 11,
+      "ageForFormulas": "11.5",
+      "profileAllowed": true,
+      "note": "the day before the birth month: still 11 (server UTC vs browser local can differ here)"
+    },
+    {
+      "today": "2026-12-01",
+      "birthYear": 2014,
+      "birthMonth": 12,
+      "ageInMonths": 144,
+      "ageYears": 12,
+      "ageForFormulas": "12",
+      "profileAllowed": true,
+      "note": "the 1st of the birth month: 12"
+    },
+    {
+      "today": "2026-12-31",
+      "birthYear": 2016,
+      "birthMonth": 1,
+      "ageInMonths": 131,
+      "ageYears": 10,
+      "ageForFormulas": "10.5",
+      "profileAllowed": true,
+      "note": "December, born January: 10 years 11 months"
+    },
+    {
+      "today": "2027-01-01",
+      "birthYear": 2016,
+      "birthMonth": 1,
+      "ageInMonths": 132,
+      "ageYears": 11,
+      "ageForFormulas": "11",
+      "profileAllowed": true,
+      "note": "January the 1st, born January: 11"
+    },
+    {
+      "today": "2027-01-01",
+      "birthYear": 2015,
+      "birthMonth": 12,
+      "ageInMonths": 133,
+      "ageYears": 11,
+      "ageForFormulas": "11",
+      "profileAllowed": true,
+      "note": "January, born December: 11 years 1 month"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2016,
+      "birthMonth": 6,
+      "ageInMonths": 126,
+      "ageYears": 10,
+      "ageForFormulas": "10.5",
+      "profileAllowed": true,
+      "note": "10 years 6 months: half year reached"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2016,
+      "birthMonth": 7,
+      "ageInMonths": 125,
+      "ageYears": 10,
+      "ageForFormulas": "10",
+      "profileAllowed": true,
+      "note": "10 years 5 months: floored to 10"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2009,
+      "birthMonth": 6,
+      "ageInMonths": 210,
+      "ageYears": 17,
+      "ageForFormulas": "17.5",
+      "profileAllowed": true,
+      "note": "17 years 6 months"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2019,
+      "birthMonth": 1,
+      "ageInMonths": 95,
+      "ageYears": 7,
+      "ageForFormulas": null,
+      "profileAllowed": true,
+      "note": "7 years 11 months: under 8, no formula age"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2018,
+      "birthMonth": 12,
+      "ageInMonths": 96,
+      "ageYears": 8,
+      "ageForFormulas": "8",
+      "profileAllowed": true,
+      "note": "exactly 8: first age option"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2021,
+      "birthMonth": 12,
+      "ageInMonths": 60,
+      "ageYears": 5,
+      "ageForFormulas": null,
+      "profileAllowed": true,
+      "note": "exactly 5: youngest profile allowed, no formula age"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2022,
+      "birthMonth": 1,
+      "ageInMonths": 59,
+      "ageYears": 4,
+      "ageForFormulas": null,
+      "profileAllowed": false,
+      "note": "4 years 11 months: too young for a profile"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2008,
+      "birthMonth": 12,
+      "ageInMonths": 216,
+      "ageYears": 18,
+      "ageForFormulas": "18",
+      "profileAllowed": true,
+      "note": "exactly 18: last age option"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2008,
+      "birthMonth": 7,
+      "ageInMonths": 221,
+      "ageYears": 18,
+      "ageForFormulas": "18",
+      "profileAllowed": true,
+      "note": "18 years 5 months: floored to 18"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2008,
+      "birthMonth": 6,
+      "ageInMonths": 222,
+      "ageYears": 18,
+      "ageForFormulas": null,
+      "profileAllowed": false,
+      "note": "18 years 6 months: past the last option, too old for a new profile"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2006,
+      "birthMonth": 12,
+      "ageInMonths": 240,
+      "ageYears": 20,
+      "ageForFormulas": null,
+      "profileAllowed": false,
+      "note": "20: aged out"
+    },
+    {
+      "today": "2026-12-05",
+      "birthYear": 2026,
+      "birthMonth": 12,
+      "ageInMonths": 0,
+      "ageYears": 0,
+      "ageForFormulas": null,
+      "profileAllowed": false,
+      "note": "born this month: 0"
+    }
+  ]
+}

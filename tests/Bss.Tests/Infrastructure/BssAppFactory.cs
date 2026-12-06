@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SendGrid;
 
@@ -56,6 +57,15 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public CapturingSendGridClient Email => Services.GetRequiredService<CapturingSendGridClient>();
 
+    /// <summary>The app's clock (real time unless a test moves it).</summary>
+    public TestClock Clock { get; } = new();
+
+    /// <summary>Every log line the app wrote.</summary>
+    public CapturingLoggerProvider Logs { get; } = new();
+
+    /// <summary>Extra settings a derived factory adds (in memory, like every test setting).</summary>
+    protected virtual IDictionary<string, string?> ExtraSettings => new Dictionary<string, string?>();
+
     /// <summary>A client with its own cookies, talking to the in-memory server over https.</summary>
     public HttpClient CreateHttpsClient()
         => CreateClient(new WebApplicationFactoryClientOptions
@@ -81,7 +91,7 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["Logging:LogLevel:Default"] = "Warning",
             ["Logging:LogLevel:Bss"] = "Warning",
             ["Logging:LogLevel:Microsoft"] = "Warning",
-        }));
+        }.Concat(ExtraSettings)));
 
         builder.ConfigureTestServices(services =>
         {
@@ -91,6 +101,11 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
             services.RemoveAll<IRecurringJobManager>();
             services.AddSingleton<IRecurringJobManager, NoBackgroundJobsRecurringJobManager>();
+
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
+
+            services.AddSingleton<ILoggerProvider>(Logs);
 
             // No test can reach SendGrid: every email is captured in memory.
             services.AddSingleton<CapturingSendGridClient>();

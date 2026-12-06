@@ -49,7 +49,7 @@ public class AthleteMeasureValue
         Value = value;
         Notation = value is null ? notation : null;
         Source = source;
-        CreatedAt = now;
+        CreatedAt = StoredTime.Of(now);
     }
 }
 

@@ -6,6 +6,7 @@ await Application.Run(
     typeof(Bss.Core.Admin.SportManager.Module),
     typeof(Bss.Core.Engine.Module),
     typeof(Bss.UserValues.Module),
+    typeof(Bss.Athletes.Module),
     typeof(Bss.Identity.Module),
     typeof(Bss.Dal.Module),
     typeof(Bss.Dal.Migrations.Module),

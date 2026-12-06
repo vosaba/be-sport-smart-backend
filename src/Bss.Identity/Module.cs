@@ -1,4 +1,4 @@
-﻿using Bss.Identity.Configuration;
+using Bss.Identity.Configuration;
 using Bss.Identity.Data;
 using Bss.Identity.Enums;
 using Bss.Identity.Extensions;
@@ -10,6 +10,7 @@ using Bss.Infrastructure.Configuration;
 using Bss.Infrastructure.Identity.Abstractions;
 using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
@@ -76,6 +77,11 @@ public class Module(IConfiguration configuration)
 
         services.AddIdentity<ApplicationUser, ApplicationUserRole>()
             .AddEntityFrameworkStores<ApplicationUser, ApplicationUserRole, IIdentityDbContext>();
+
+        // Sign-in freshness: the security stamp is checked on every request, so a password change, "sign out
+        // everywhere" or account deletion ends every other session at once (the default lets a cookie live on for up
+        // to 30 minutes). Cost, accepted: each signed-in request reads the user again.
+        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
 
         services.ConfigureApplicationCookie(options =>
         {

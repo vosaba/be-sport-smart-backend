@@ -14,6 +14,7 @@ public class Athlete
 
     public Athlete(Guid parentUserId, AthleteProfile profile, string consentVersion, DateTime now)
     {
+        now = StoredTime.Of(now);
         Id = Guid.NewGuid();
         ParentUserId = parentUserId;
         ConsentGivenAt = now;
@@ -53,6 +54,7 @@ public class Athlete
 
     private void Apply(AthleteProfile profile, DateTime now)
     {
+        now = StoredTime.Of(now);
         Name = profile.Name;
         BirthYear = profile.BirthYear;
         BirthMonth = profile.BirthMonth;

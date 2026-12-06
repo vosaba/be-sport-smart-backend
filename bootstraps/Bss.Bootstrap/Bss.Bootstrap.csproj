@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Bss.Athletes\Bss.Athletes.csproj" />
     <ProjectReference Include="..\..\src\Bss.Core.Admin\Bss.Core.Admin.csproj" />
     <ProjectReference Include="..\..\src\Bss.Core.Admin.SportManager\Bss.Core.Admin.SportManager.csproj" />
     <ProjectReference Include="..\..\src\Bss.Core.Engine\Bss.Core.Engine.csproj" />
