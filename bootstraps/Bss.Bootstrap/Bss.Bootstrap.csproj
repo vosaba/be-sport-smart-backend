@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Bss.Athletes\Bss.Athletes.csproj" />
+    <ProjectReference Include="..\..\src\Bss.CombineDay\Bss.CombineDay.csproj" />
     <ProjectReference Include="..\..\src\Bss.DevSeed\Bss.DevSeed.csproj" />
     <ProjectReference Include="..\..\src\Bss.Core.Admin\Bss.Core.Admin.csproj" />
     <ProjectReference Include="..\..\src\Bss.Core.Admin.SportManager\Bss.Core.Admin.SportManager.csproj" />

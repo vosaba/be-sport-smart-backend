@@ -8,6 +8,7 @@ await Application.Run(
     typeof(Bss.UserValues.Module),
     typeof(Bss.Athletes.Module),
     typeof(Bss.Notifications.Module),
+    typeof(Bss.CombineDay.Module),
     typeof(Bss.Identity.Module),
     typeof(Bss.Dal.Module),
     typeof(Bss.Dal.Migrations.Module),

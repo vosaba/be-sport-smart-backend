@@ -1,4 +1,5 @@
 using Bss.Athletes.Data;
+using Bss.CombineDay.Emails;
 using Bss.Identity.PasswordReset;
 using Bss.Infrastructure.Email.Abstractions;
 using Bss.Notifications.Abstractions;
@@ -13,7 +14,8 @@ namespace Bss.Tests.Infrastructure;
 /// Templates that exist only in the tests (Email/Templates) and the drafts of the designed emails (Email/Drafts).
 /// The app itself registers no template in G5-C2: each later chunk registers its own and its draft moves out of
 /// Email/Drafts into <see cref="AppTemplates"/> (G6-C1: <c>password-reset</c>, in Bss.Identity; G5-C3:
-/// <c>measure-again</c>, in Bss.Notifications).
+/// <c>measure-again</c>, in Bss.Notifications; G5-C5: <c>combine-day-requested</c>, <c>staff-combine-day-new</c> and
+/// <c>staff-combine-day-changed</c>, in Bss.CombineDay).
 /// </summary>
 public static class EmailTestTemplates
 {
@@ -24,14 +26,11 @@ public static class EmailTestTemplates
     /// <summary>The drafts still in the tests, and their categories (names as the G5 and G6 scopes give them).</summary>
     public static readonly IReadOnlyDictionary<string, EmailCategory> Drafts = new Dictionary<string, EmailCategory>
     {
-        ["combine-day-requested"] = EmailCategory.CombineDay,
         ["combine-day-confirmed"] = EmailCategory.CombineDay,
         ["combine-day-reminder"] = EmailCategory.CombineDay,
         ["combine-day-moved"] = EmailCategory.CombineDay,
         ["combine-day-cancelled"] = EmailCategory.CombineDay,
         ["combine-day-results"] = EmailCategory.CombineDay,
-        ["staff-combine-day-new"] = EmailCategory.Staff,
-        ["staff-combine-day-changed"] = EmailCategory.Staff,
     };
 
     /// <summary>Designed emails the app registers itself (their modules own the files).</summary>
@@ -39,6 +38,9 @@ public static class EmailTestTemplates
     {
         [PasswordResetEmail.TemplateName] = EmailCategory.Account,
         [MeasureAgainEmail.TemplateName] = EmailCategory.MeasureAgain,
+        [CombineDayRequestedEmail.TemplateName] = EmailCategory.CombineDay,
+        [StaffCombineDayNewEmail.TemplateName] = EmailCategory.Staff,
+        [StaffCombineDayChangedEmail.TemplateName] = EmailCategory.Staff,
     };
 
     /// <summary>Every designed email: the drafts and the app's own.</summary>
@@ -69,6 +71,9 @@ public static class EmailTestTemplates
         RegisterDrafts(services);
         services.AddPasswordResetTemplate();
         services.AddMeasureAgainTemplate();
+        services.AddCombineDayRequestedTemplate();
+        services.AddStaffCombineDayNewTemplate();
+        services.AddStaffCombineDayChangedTemplate();
     }
 }
 

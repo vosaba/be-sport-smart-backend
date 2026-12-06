@@ -72,7 +72,7 @@ public class EmailPreviewTests
                 EmailBlocks.Button("Add Ava’s height", $"{Site}/scorecard?a={AvaId}"))),
         ["staff-combine-day-new"] = new EmailModel()
             .Set("zip", "12345")
-            .Set("count", "2")
+            .Set("count", "2 athletes")
             .Set("rows", EmailBlocks.Rows([
                 new("Parent", "dana.parker@bss-seed.test"),
                 new("Phone", "+1 555 0100"),
@@ -83,7 +83,9 @@ public class EmailPreviewTests
         ["staff-combine-day-changed"] = new EmailModel()
             .Set("zip", "12345")
             .Set("headline", "A parent asked to move")
-            .Set("detail", "New preferred days: Sun. The ticket keeps its date until you move it."),
+            .Set("detail", EmailBlocks.Join(
+                EmailBlocks.Paragraph("New preferred days: Sun."),
+                EmailBlocks.Paragraph("The ticket keeps its date until you move it."))),
         ["password-reset"] = new EmailModel()
             .Set("resetUrl", $"{Site}/forgot-password#uid=3b6a2c1e-5f0d-4c1a-9e7b-2a4d6f8b0c33&token=sample-token"),
     };

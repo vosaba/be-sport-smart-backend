@@ -1,4 +1,5 @@
 using Bss.Athletes.Data;
+using Bss.CombineDay.Data;
 using Bss.Identity.Data;
 using Bss.Notifications.Data;
 using Bss.UserValues.Data;
@@ -36,6 +37,7 @@ public class Module
         services.AddScoped<IAthletesDbContext>(sp => (CoreDbContext)sp.GetRequiredService<ICoreDbContext>());
         services.AddScoped<IUserValuesDbContext>(sp => (CoreDbContext)sp.GetRequiredService<ICoreDbContext>());
         services.AddScoped<INotificationsDbContext>(sp => (CoreDbContext)sp.GetRequiredService<ICoreDbContext>());
+        services.AddScoped<ICombineDayDbContext>(sp => (CoreDbContext)sp.GetRequiredService<ICoreDbContext>());
 
         services.AddDbContext<IIdentityDbContext, IdentityDbContext>((serviceProvider, options) =>
         {

@@ -22,6 +22,11 @@
     "MarkReadMax": 200,
     "KeepDays": 180
   },
+  "CombineDay": {
+    "MaxAthletesPerRequest": 10,
+    "MaxRequestsPerDay": 5,
+    "ListMonths": 12
+  },
   "Frontend": {
     "BaseUrl": "http://localhost:5174"
   },

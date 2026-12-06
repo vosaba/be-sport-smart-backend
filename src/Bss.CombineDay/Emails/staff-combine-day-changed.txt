@@ -1,5 +1,4 @@
 {{headline}}
 
 {{detail}}
-
 Open the request: {{baseUrl}}/admin/combine-day

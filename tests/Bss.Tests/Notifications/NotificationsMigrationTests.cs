@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Bss.Tests.Notifications;
 
 /// <summary>
-/// The core migration AddNotifications (G5-C3) on its own database on db-test: it is the last one, it only creates the
+/// The core migration AddNotifications (G5-C3) on its own database on db-test: it is applied, it only creates the
 /// two new tables and their indexes (no other table is touched), and Down removes exactly those.
 /// </summary>
 public class NotificationsMigrationTests
@@ -25,7 +25,7 @@ public class NotificationsMigrationTests
         var migrator = context.GetService<IMigrator>();
 
         await migrator.MigrateAsync();
-        (await context.Database.GetAppliedMigrationsAsync()).Last().ShouldBe(AddNotifications);
+        (await context.Database.GetAppliedMigrationsAsync()).ShouldContain(AddNotifications);
 
         var statements = Statements(migrator.GenerateScript(AddEmailOutbox, AddNotifications));
         statements.Count.ShouldBe(6, string.Join("\n", statements));

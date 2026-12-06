@@ -1,5 +1,7 @@
 using Bss.Athletes.Data;
 using Bss.Athletes.Models;
+using Bss.CombineDay.Data;
+using Bss.CombineDay.Models;
 using Bss.Core.Bl.Data;
 using Bss.Core.Bl.Models;
 using Bss.Notifications.Data;
@@ -11,7 +13,8 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Bss.Dal;
 
-public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IAthletesDbContext, INotificationsDbContext
+public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IAthletesDbContext, INotificationsDbContext,
+    ICombineDayDbContext
 {
     public DbSet<Computation> Computations => Set<Computation>();
 
@@ -28,6 +31,10 @@ public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IA
     public DbSet<Notification> Notifications => Set<Notification>();
 
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+
+    public DbSet<CombineDayRequest> CombineDayRequests => Set<CombineDayRequest>();
+
+    public DbSet<CombineDayTicket> CombineDayTickets => Set<CombineDayTicket>();
 
     public CoreDbContext(DbContextOptions<CoreDbContext> options)
         : base(options)
@@ -49,6 +56,10 @@ public class CoreDbContext : DbContext, ICoreDbContext, IUserValuesDbContext, IA
     IQueryable<Notification> INotificationsDbContext.Notifications => Notifications.AsQueryable();
 
     IQueryable<NotificationPreference> INotificationsDbContext.NotificationPreferences => NotificationPreferences.AsQueryable();
+
+    IQueryable<CombineDayRequest> ICombineDayDbContext.CombineDayRequests => CombineDayRequests.AsQueryable();
+
+    IQueryable<CombineDayTicket> ICombineDayDbContext.CombineDayTickets => CombineDayTickets.AsQueryable();
 
     IEnumerable<T> INotificationsDbContext.Staged<T>()
         => ChangeTracker.Entries<T>().Where(x => x.State == EntityState.Added).Select(x => x.Entity);

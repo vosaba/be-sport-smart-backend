@@ -46,6 +46,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bss.DevSeed", "src\Bss.DevS
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bss.Notifications", "src\Bss.Notifications\Bss.Notifications.csproj", "{E9DE4790-40C0-477D-9B98-1F84C03656F9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bss.CombineDay", "src\Bss.CombineDay\Bss.CombineDay.csproj", "{A94E3AF1-95C6-4167-A6EF-C9D11D1ACD90}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -112,6 +114,10 @@ Global
 		{E9DE4790-40C0-477D-9B98-1F84C03656F9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E9DE4790-40C0-477D-9B98-1F84C03656F9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E9DE4790-40C0-477D-9B98-1F84C03656F9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A94E3AF1-95C6-4167-A6EF-C9D11D1ACD90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A94E3AF1-95C6-4167-A6EF-C9D11D1ACD90}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A94E3AF1-95C6-4167-A6EF-C9D11D1ACD90}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A94E3AF1-95C6-4167-A6EF-C9D11D1ACD90}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -132,6 +138,7 @@ Global
 		{BEC231C9-757A-4167-A619-AC02567FCA10} = {ACC5EFC9-F186-45DE-AC4A-1A126DC4A4BA}
 		{7729EDBA-DFDE-4F36-A09C-157B776577C9} = {ACC5EFC9-F186-45DE-AC4A-1A126DC4A4BA}
 		{E9DE4790-40C0-477D-9B98-1F84C03656F9} = {ACC5EFC9-F186-45DE-AC4A-1A126DC4A4BA}
+		{A94E3AF1-95C6-4167-A6EF-C9D11D1ACD90} = {ACC5EFC9-F186-45DE-AC4A-1A126DC4A4BA}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {957B24AD-DFC6-4AE9-8A58-C8E044B45990}
