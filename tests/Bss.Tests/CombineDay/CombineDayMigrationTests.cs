@@ -8,14 +8,15 @@ namespace Bss.Tests.CombineDay;
 /// <summary>
 /// The core migrations of Combine Day on their own database on db-test. AddCombineDay (G5-C5) only creates the two
 /// Combine Day tables and their indexes (the ticket's athlete FK sets null, the one-open-ticket index is partial), and
-/// Down removes exactly those. AddCombineDayStaffTimes (G5-C6, the last one) only adds two nullable timestamps to the
+/// Down removes exactly those. AddCombineDayStaffTimes (G5-C6, the last one, after G6-C5's AddAthleteShareLinks) only adds two nullable timestamps to the
 /// tickets (when staff first confirmed, when they last moved), for the staff page's history.
 /// </summary>
 public class CombineDayMigrationTests
 {
     private const string AddNotifications = "20261206095949_AddNotifications";
     private const string AddCombineDay = "20261206102408_AddCombineDay";
-    private const string AddCombineDayStaffTimes = "20261206104906_AddCombineDayStaffTimes";
+    private const string AddAthleteShareLinks = "20261206103911_AddAthleteShareLinks";
+    private const string AddCombineDayStaffTimes = "20261206110539_AddCombineDayStaffTimes";
 
     [Fact]
     public async Task AddCombineDay_only_creates_the_combine_day_tables_and_their_indexes()
@@ -63,13 +64,13 @@ public class CombineDayMigrationTests
         await migrator.MigrateAsync();
         (await context.Database.GetAppliedMigrationsAsync()).Last().ShouldBe(AddCombineDayStaffTimes);
 
-        var statements = Statements(migrator.GenerateScript(AddCombineDay, AddCombineDayStaffTimes));
+        var statements = Statements(migrator.GenerateScript(AddAthleteShareLinks, AddCombineDayStaffTimes));
         statements.Count.ShouldBe(3, string.Join("\n", statements));
         statements[0].ShouldBe("""ALTER TABLE "CombineDayTickets" ADD "ConfirmedAt" timestamp with time zone""");
         statements[1].ShouldBe("""ALTER TABLE "CombineDayTickets" ADD "MovedAt" timestamp with time zone""");
         statements[2].ShouldStartWith("""INSERT INTO "__EFMigrationsHistory" """);
 
-        var down = Statements(migrator.GenerateScript(AddCombineDayStaffTimes, AddCombineDay));
+        var down = Statements(migrator.GenerateScript(AddCombineDayStaffTimes, AddAthleteShareLinks));
         down.Where(x => !x.StartsWith("DELETE FROM", StringComparison.Ordinal)).ShouldBe([
             "ALTER TABLE \"CombineDayTickets\" DROP COLUMN \"ConfirmedAt\"",
             "ALTER TABLE \"CombineDayTickets\" DROP COLUMN \"MovedAt\"",
