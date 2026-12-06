@@ -393,6 +393,21 @@ public class AccountDataTests(AccountDataAppFactory factory)
         }
     }
 
+    [Fact]
+    public async Task Swagger_lists_both_commands_for_the_frontends_generated_types()
+    {
+        using var response = await factory.CreateHttpsClient().GetAsync("/swagger/v1/swagger.json");
+        var text = await response.Content.ReadAsStringAsync();
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, text);
+
+        var paths = (JObject)JObject.Parse(text)["paths"]!;
+        paths.Properties().Select(x => x.Name).ShouldContain("/api/v1/identity/exportMyData");
+        paths.Properties().Select(x => x.Name).ShouldContain("/api/v1/identity/deleteAccount");
+        var schemas = (JObject)JObject.Parse(text)["components"]!["schemas"]!;
+        schemas.Properties().Select(x => x.Name).ShouldContain("DeleteAccountRequest");
+        schemas.Properties().Select(x => x.Name).ShouldContain("AccountDataExport");
+    }
+
     // ---- The runner (IAccountData) ----
 
     [Fact]
