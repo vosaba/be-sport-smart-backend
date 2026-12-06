@@ -245,6 +245,29 @@ public class DevSeedTests(DevSeedAppFactory factory)
         response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
+    [Fact]
+    public async Task T7_the_seed_parent_is_named_Dana_Parker_and_a_rename_survives_the_next_start()
+    {
+        var dana = await SignInAsync("SEED_PARENT_EMAIL", "SEED_PARENT_PASSWORD");
+        var account = (await dana.CallForJsonAsync("identity/getAccount"))!;
+        ((string?)account["displayName"]).ShouldBe("Dana Parker");
+        ((string?)account["email"]).ShouldBe(Dana);
+        ((bool)account["hasPassword"]!).ShouldBeTrue();
+
+        // Only the seed parent gets a name.
+        var second = await SignInAsync("SEED_NEW_PARENT_EMAIL", "SEED_NEW_PARENT_PASSWORD");
+        (await second.CallForJsonAsync("identity/getAccount"))!["displayName"]!.Type.ShouldBe(JTokenType.Null);
+
+        // A rename survives a find-or-create run (a restart); a reseed brings the name back.
+        await dana.CallForJsonAsync("identity/updateProfile", new { displayName = "Dana P." });
+        await RunSeedAsync(reseed: false, SeedDay);
+        ((string?)(await dana.CallForJsonAsync("identity/getAccount"))!["displayName"]).ShouldBe("Dana P.");
+
+        await RunSeedAsync(reseed: true, SeedDay);
+        dana = await SignInAsync("SEED_PARENT_EMAIL", "SEED_PARENT_PASSWORD");
+        ((string?)(await dana.CallForJsonAsync("identity/getAccount"))!["displayName"]).ShouldBe("Dana Parker");
+    }
+
     [Theory]
     [InlineData(true, "Development", true)]
     [InlineData(true, "Testing", true)]
