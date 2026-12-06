@@ -125,7 +125,8 @@ public class AthleteCommandTests(AthletesAppFactory factory)
 
         await parent.Client.CreateAthleteAsync(NewAthlete(birthYear: today.Year - 5, birthMonth: today.Month)); // 5 exactly
         await parent.Client.CreateAthleteAsync(NewAthlete(birthYear: today.Year - 18, birthMonth: today.Month)); // 18 exactly
-        await parent.Client.CreateAthleteAsync(NewAthlete(plays: [new { sport = "a" }, new { sport = "b" }, new { sport = "c" }, new { sport = "d" }, new { sport = "e" }]));
+        await parent.Client.CreateAthleteAsync(NewAthlete(plays:
+            [new { sport = "rowing" }, new { sport = "tennis" }, new { sport = "golf" }, new { sport = "diving" }, new { sport = "rugby" }]));
     }
 
     [Fact]

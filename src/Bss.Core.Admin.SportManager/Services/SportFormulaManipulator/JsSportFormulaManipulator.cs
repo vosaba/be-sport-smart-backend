@@ -1,4 +1,4 @@
-﻿using Bss.Core.Admin.SportManager.Configurations;
+﻿using Bss.Core.Bl.Configuration;
 using Bss.Core.Bl.Data;
 using Bss.Core.Bl.Enums;
 using Bss.Core.Bl.Models;
@@ -13,7 +13,7 @@ namespace Bss.Core.Admin.SportManager.Services.SportFormulaManipulator;
 
 public class JsSportFormulaManipulator(
     ICoreDbContext coreDbContext,
-    IOptions<BssCoreAdminSportManagerConfiguration> configuration) 
+    IOptions<CoreSportsConfiguration> configuration) 
     : ISportFormulaManipulator
 {
     public Dictionary<string, object> GetFormulaVariables(string formula)

@@ -76,7 +76,7 @@ public sealed record AthleteProfile(
 
 /// <summary>
 /// A sport the athlete plays: catalogue keys (B4), e.g. <c>volleyball</c> and the position entry's computation name
-/// <c>volleyball_setter</c>. B2 checks only the shape; B4 checks them against the catalogue.
+/// <c>volleyball_setter</c>. CreateAthlete and UpdateAthlete check the shape and the catalogue.
 /// </summary>
 public sealed record AthletePlay(string Sport, string? Position);
 

@@ -1,5 +1,5 @@
 {
-  "BssCoreAdminSportManager": {
+  "CoreSports": {
     "SportFormulaTemplateNames": {
       "Js": "js_formula_template"
     }

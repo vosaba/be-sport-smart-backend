@@ -5,6 +5,7 @@ using Bss.Core.Engine.Services.ComputationEvaluation;
 using Bss.Core.Engine.Services.ComputationRequirements;
 using Bss.Core.Engine.Services.MeasurePoints;
 using Bss.Core.Engine.Services.MeasureValues;
+using Bss.Core.Engine.Services.SportCatalog;
 using Bss.Infrastructure.Commands;
 using Bss.Infrastructure.Shared.Extensions;
 using MediatR;
@@ -21,6 +22,7 @@ public class Module
         services.AddSingleton<IComputationRequirementService, ComputationRequirementService>();
         services.AddScoped<IComputationEvaluationService, ComputationEvaluationService>();
         services.AddScoped<IMeasurePointsService, MeasurePointsService>();
+        services.AddSingleton<ISportCatalogService, SportCatalogService>();
 
         services.AddSingleton<JsComputationEngine>();
         services.AddSingleton<DummyComputationEngine>();

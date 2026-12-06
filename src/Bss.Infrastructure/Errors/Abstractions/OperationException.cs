@@ -10,6 +10,9 @@ public class OperationException : Exception
     /// </summary>
     public IReadOnlyDictionary<string, string> ErrorData { get; protected set; } = new Dictionary<string, string>();
 
+    /// <summary>The HTTP status of the answer: 400 unless a derived exception says otherwise (e.g. 503 in <see cref="NotReadyException"/>).</summary>
+    public virtual int StatusCode => 400;
+
     // Constructor accepting message and optional error code
     public OperationException(string message, string? errorCode = null)
         : base(message)

@@ -18,7 +18,10 @@ public class CreateAthleteRequest
     /// <summary>blue, red, green, purple, orange or teal.</summary>
     public string? Colour { get; set; }
 
-    /// <summary>At most 5; keys only checked for shape here (B4 checks them against the catalogue).</summary>
+    /// <summary>
+    /// At most 5 entries of sport catalogue keys (getSportCatalog): <c>sport</c> a row key, <c>position</c> one of that
+    /// row's position keys. Refused with PlaysInvalid (errorData.reason Shape, UnknownSport or UnknownPosition).
+    /// </summary>
     public AthletePlayDto[] Plays { get; set; } = [];
 
     /// <summary>The version of the consent text the parent accepted. Required.</summary>

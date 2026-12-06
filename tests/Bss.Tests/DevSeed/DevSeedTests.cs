@@ -2,6 +2,7 @@ using System.Net;
 using Bss.Athletes.Abstractions;
 using Bss.Core.Bl.Data;
 using Bss.Core.Bl.Enums;
+using Bss.Core.Engine.Services.SportCatalog;
 using Bss.Dal;
 using Bss.DevSeed.Services;
 using Bss.Identity.Models;
@@ -99,6 +100,18 @@ public class DevSeedTests(DevSeedAppFactory factory)
         byName.Keys.ShouldBe(["Leo", "Mia", "Ava"]);
         ((string)byName["Leo"]["athlete"]!["colour"]!).ShouldBe("blue");
         ((string)byName["Leo"]["athlete"]!["plays"]![0]!["position"]!).ShouldBe("volleyball_setter");
+
+        // Every seeded play is a sport catalogue entry (B4 checks them on create and update; the seed writes directly).
+        var catalog = factory.Services.GetRequiredService<ISportCatalogService>().Get(isSignedIn: true);
+        foreach (var play in byName.Values.SelectMany(x => x["athlete"]!["plays"]!))
+        {
+            var sport = catalog.FindSport((string)play["sport"]!);
+            sport.ShouldNotBeNull();
+            if (play["position"]!.Type != JTokenType.Null)
+            {
+                sport.FindPosition((string)play["position"]!).ShouldNotBeNull();
+            }
+        }
         ((int)byName["Mia"]["athlete"]!["birthMonth"]!).ShouldBe(8);
         ((string)byName["Ava"]["athlete"]!["gender"]!).ShouldBe("Female");
 

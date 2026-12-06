@@ -24,3 +24,19 @@ public static class AthleteErrorCodes
     public const string MeasuredOnInvalid = "MeasuredOnInvalid";
     public const string DuplicateValue = "DuplicateValue";
 }
+
+/// <summary><c>errorData.reason</c> of a <see cref="AthleteErrorCodes.PlaysInvalid"/> answer.</summary>
+public static class PlaysInvalidReasons
+{
+    /// <summary>More than 5 entries, a key that isn't lower-case a-z, 0-9 and _, or an entry repeated (B2's check).</summary>
+    public const string Shape = "Shape";
+
+    /// <summary>The sport isn't a catalogue row key. errorData: index, sport.</summary>
+    public const string UnknownSport = "UnknownSport";
+
+    /// <summary>
+    /// The position isn't one of the sport's positions (or the sport has none). errorData: index, sport, position,
+    /// positions (the sport's position keys, comma-separated).
+    /// </summary>
+    public const string UnknownPosition = "UnknownPosition";
+}

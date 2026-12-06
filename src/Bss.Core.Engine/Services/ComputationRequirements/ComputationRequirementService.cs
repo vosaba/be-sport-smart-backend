@@ -21,6 +21,13 @@ public interface IComputationRequirementService
     /// </summary>
     IReadOnlyCollection<string> GetMeasureRequirements(Computation computation, bool inherited);
 
+    /// <summary>
+    /// The measures <see cref="IsRequiredMeasureProvided"/> checks for a computation under the configured
+    /// <see cref="MeasureRequirementsCheckMode"/>: without one of them the computation gets no result. Empty for a
+    /// computation that isn't in the cache.
+    /// </summary>
+    IReadOnlyCollection<string> GetCheckedMeasureRequirements(Computation computation);
+
     void RefreshMeasureRequirementsCache();
 }
 
@@ -36,13 +43,7 @@ public class ComputationRequirementService(
             .Where(x => x.ComputationName == computation.Name)
             .Single();
 
-        var measureRequirementsToCheck = config.Value.MeasureRequirementsCheckMode switch
-        {
-            MeasureRequirementsCheckMode.Direct => computationRequirement.DirectMeasureRequirements,
-            MeasureRequirementsCheckMode.Inherited => computationRequirement.InheritMeasureRequirements,
-            MeasureRequirementsCheckMode.None => [],
-            _ => throw new NotImplementedException()
-        };
+        var measureRequirementsToCheck = MeasuresToCheck(computationRequirement);
 
         return measureRequirementsToCheck.All(x => measureValues.Any(y => y.Name == x));
     }
@@ -53,13 +54,7 @@ public class ComputationRequirementService(
             .Where(x => x.ComputationName == computation.Name)
             .Single();
 
-        var measureRequirementsToCheck = config.Value.MeasureRequirementsCheckMode switch
-        {
-            MeasureRequirementsCheckMode.Direct => computationRequirement.DirectMeasureRequirements,
-            MeasureRequirementsCheckMode.Inherited => computationRequirement.InheritMeasureRequirements,
-            MeasureRequirementsCheckMode.None => [],
-            _ => throw new NotImplementedException()
-        };
+        var measureRequirementsToCheck = MeasuresToCheck(computationRequirement);
 
         foreach (var measureRequirement in measureRequirementsToCheck)
         {
@@ -80,6 +75,20 @@ public class ComputationRequirementService(
 
         return inherited ? requirement.InheritMeasureRequirements : requirement.DirectMeasureRequirements;
     }
+
+    public IReadOnlyCollection<string> GetCheckedMeasureRequirements(Computation computation)
+    {
+        var requirement = GetComputationRequirements().FirstOrDefault(x => x.ComputationName == computation.Name);
+        return requirement is null ? [] : MeasuresToCheck(requirement);
+    }
+
+    private List<string> MeasuresToCheck(ComputationRequirement requirement) => config.Value.MeasureRequirementsCheckMode switch
+    {
+        MeasureRequirementsCheckMode.Direct => requirement.DirectMeasureRequirements,
+        MeasureRequirementsCheckMode.Inherited => requirement.InheritMeasureRequirements,
+        MeasureRequirementsCheckMode.None => [],
+        _ => throw new NotImplementedException()
+    };
 
     public IEnumerable<Computation> FilterOutComputationsWithMissingMeasures(IEnumerable<Computation> computations, IEnumerable<MeasureValue> measureValues) 
         => computations.Where(x => IsRequiredMeasureProvided(x, measureValues));

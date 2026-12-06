@@ -18,10 +18,4 @@
     <ProjectReference Include="..\Bss.Infrastructure\Bss.Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Update="Bss.Core.Admin.SportManager.config.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-  
 </Project>

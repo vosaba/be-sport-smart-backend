@@ -17,5 +17,6 @@ public class UpdateAthleteRequest
 
     public string? Colour { get; set; }
 
+    /// <summary>As in CreateAthlete: at most 5 sport catalogue entries, checked against the catalogue.</summary>
     public AthletePlayDto[] Plays { get; set; } = [];
 }

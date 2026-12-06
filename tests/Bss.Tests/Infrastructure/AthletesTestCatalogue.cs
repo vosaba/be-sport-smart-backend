@@ -11,13 +11,17 @@ namespace Bss.Tests.Infrastructure;
 /// out of this public repo). The formulas here are simple and invented. Used by the athlete and dev seed tests.
 ///
 /// Sport entries and the measures they use (inherited: a sport that reads metrics.bmi also uses height and weight):
-///   test_volleyball_setter  height, age, gender
-///   test_swimming           height, wing_span, gender
+///   volleyball_setter       height, age, gender
+///   swimming                height, wing_span, gender
 ///   test_sprint             long_jump, shuttle_run
 ///   test_rugby              metrics.bmi (height, weight), somatotype
 ///   test_tennis             throw, kick, resting_hr
+///   the other 46 production sport entry names (<see cref="SportCatalogueNames"/>): a constant, no measure
 /// Uses: height 3, gender 2, age 1, wing_span 1, weight 1, somatotype 1, resting_hr 1, long_jump 1, shuttle_run 1,
 /// throw 1, kick 1 (14 in all); jawline, blood_type, bone_age and grip 0.
+///
+/// The sport catalogue built from it (B4): the 33 production rows plus 3 standalone test sports (test_sprint,
+/// test_rugby, test_tennis), so Plays can name real catalogue keys.
 /// </summary>
 public static class AthletesTestCatalogue
 {
@@ -44,8 +48,8 @@ public static class AthletesTestCatalogue
     /// <summary>Disabled: unknown to everyone.</summary>
     public const string TempTest = "temp_test";
 
-    public const string Setter = "test_volleyball_setter";
-    public const string Swimming = "test_swimming";
+    public const string Setter = "volleyball_setter";
+    public const string Swimming = "swimming";
     public const string Sprint = "test_sprint";
     public const string Rugby = "test_rugby";
     public const string Tennis = "test_tennis";
@@ -57,7 +61,13 @@ public static class AthletesTestCatalogue
     public static readonly string[] AgeOptions =
         Enumerable.Range(16, 21).Select(x => (x / 2.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)).ToArray();
 
-    public static readonly string[] Sports = [Setter, Swimming, Sprint, Rugby, Tennis];
+    /// <summary>The production names without a test formula: each returns a constant and uses no measure.</summary>
+    public static readonly string[] ConstantSports = [.. SportCatalogueNames.All.Except([Setter, Swimming])];
+
+    public static readonly string[] Sports = [Setter, Swimming, Sprint, Rugby, Tennis, .. ConstantSports];
+
+    /// <summary>Catalogue rows: the 33 production rows and the 3 standalone test sports.</summary>
+    public const int CatalogueTotal = 36;
 
     /// <param name="facilityAvailability">
     /// Availability of shuttle_run, throw and kick: Facility as after B2's local step, or NoRestriction as in today's
@@ -116,6 +126,7 @@ public static class AthletesTestCatalogue
                 "(context) => 50 - context.metrics.bmi(context) + (context.measures.somatotype === 'Mesomorph' ? 0 : 10)"),
             (Tennis, ComputationType.Sport, ComputationAvailability.NoRestriction,
                 "(context) => 100 - context.measures.throw - context.measures.kick + context.measures.resting_hr / 10"),
+            .. ConstantSports.Select(name => (name, ComputationType.Sport, ComputationAvailability.NoRestriction, "(context) => 50")),
         ];
 
         foreach (var (name, type, availability, formula) in computations)

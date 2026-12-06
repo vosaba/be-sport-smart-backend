@@ -50,7 +50,12 @@ internal class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddle
 
     private static async Task HandleOperationException(HttpContext httpContext, OperationException exception, CancellationToken cancellationToken)
     {
-        httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+        httpContext.Response.StatusCode = exception.StatusCode;
+
+        if (exception is NotReadyException notReady)
+        {
+            httpContext.Response.Headers.RetryAfter = notReady.RetryAfterSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
 
         await httpContext.Response.WriteAsJsonAsync(OperationErrorResult.FromException(exception), cancellationToken);
     }

@@ -16,5 +16,11 @@
   <ItemGroup>
     <ProjectReference Include="..\Bss.Infrastructure\Bss.Infrastructure.csproj" />
   </ItemGroup>
-  
+
+  <ItemGroup>
+    <None Update="Bss.Core.Bl.config.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

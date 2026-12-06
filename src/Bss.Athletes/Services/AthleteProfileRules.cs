@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Bss.Athletes.Dto;
 using Bss.Athletes.Models;
+using Bss.Core.Engine.Services.SportCatalog;
 using Bss.Infrastructure.Errors.Abstractions;
 using System.Globalization;
 
@@ -10,7 +11,7 @@ namespace Bss.Athletes.Services;
 /// Checks a profile for CreateAthlete and UpdateAthlete. Error messages are fixed texts: they never repeat what was
 /// sent (the name must not reach the logs, which record every error message).
 /// </summary>
-public partial class AthleteProfileRules(ProfileMeasures profileMeasures)
+public partial class AthleteProfileRules(ProfileMeasures profileMeasures, ISportCatalogService sportCatalog)
 {
     public const int NameMaxLength = 40;
     public const int MaxPlays = 5;
@@ -81,7 +82,10 @@ public partial class AthleteProfileRules(ProfileMeasures profileMeasures)
                 new() { ["options"] = string.Join(",", AthleteColours.All) });
         }
 
-        return new AthleteProfile(trimmedName, birthYear, birthMonth, gender, colour, CheckPlays(plays));
+        var checkedPlays = CheckPlays(plays);
+        CheckPlaysAgainstCatalogue(checkedPlays);
+
+        return new AthleteProfile(trimmedName, birthYear, birthMonth, gender, colour, checkedPlays);
     }
 
     public static string CheckConsentVersion(string? consentVersion)
@@ -95,7 +99,7 @@ public partial class AthleteProfileRules(ProfileMeasures profileMeasures)
         return version;
     }
 
-    /// <summary>Shape only (B4 adds the catalogue check): at most 5, lower-case keys, no repeated entry.</summary>
+    /// <summary>The shape: at most 5, lower-case keys, no repeated entry (the catalogue check follows).</summary>
     private static List<AthletePlay> CheckPlays(IReadOnlyCollection<AthletePlayDto>? plays)
     {
         var result = new List<AthletePlay>();
@@ -128,11 +132,60 @@ public partial class AthleteProfileRules(ProfileMeasures profileMeasures)
         return result;
     }
 
+    /// <summary>
+    /// Each entry against the sport catalogue (01-base B4): the sport is a catalogue row key, and a position is one of
+    /// that row's position keys (computation names, never a short form). Refused with <c>PlaysInvalid</c> and
+    /// <c>errorData.reason</c> <c>UnknownSport</c> or <c>UnknownPosition</c>. While the catalogue is still loading,
+    /// the retryable 503 <c>CatalogNotReady</c>, never "unknown sport". No entries: nothing to check.
+    /// </summary>
+    private void CheckPlaysAgainstCatalogue(IReadOnlyList<AthletePlay> plays)
+    {
+        if (plays.Count == 0)
+        {
+            return;
+        }
+
+        // Parents are signed in: the catalogue of the sports a signed-in parent's athletes are ranked in.
+        var catalog = sportCatalog.Get(isSignedIn: true);
+
+        for (var index = 0; index < plays.Count; index++)
+        {
+            var play = plays[index];
+            var sport = catalog.FindSport(play.Sport);
+            if (sport is null)
+            {
+                throw Error("Plays: a sport is not in the sport catalogue.", AthleteErrorCodes.PlaysInvalid, new()
+                {
+                    ["reason"] = PlaysInvalidReasons.UnknownSport,
+                    ["index"] = index.ToString(CultureInfo.InvariantCulture),
+                    ["sport"] = play.Sport,
+                });
+            }
+
+            if (play.Position is not null && sport.FindPosition(play.Position) is null)
+            {
+                throw Error("Plays: a position is not one of its sport's positions.", AthleteErrorCodes.PlaysInvalid, new()
+                {
+                    ["reason"] = PlaysInvalidReasons.UnknownPosition,
+                    ["index"] = index.ToString(CultureInfo.InvariantCulture),
+                    ["sport"] = play.Sport,
+                    ["position"] = play.Position,
+                    // The sport's position keys, comma-separated; empty for a sport without positions.
+                    ["positions"] = string.Join(",", sport.Positions.Select(x => x.Key)),
+                });
+            }
+        }
+    }
+
     private static bool IsKey(string? key) => key is { Length: > 0 and <= MaxKeyLength } && Key().IsMatch(key);
 
     private static OperationException PlaysError()
         => Error($"Plays: at most {MaxPlays} entries of catalogue keys (a-z, 0-9, _), none repeated.", AthleteErrorCodes.PlaysInvalid,
-            new() { ["max"] = MaxPlays.ToString(CultureInfo.InvariantCulture) });
+            new()
+            {
+                ["reason"] = PlaysInvalidReasons.Shape,
+                ["max"] = MaxPlays.ToString(CultureInfo.InvariantCulture),
+            });
 
     private static OperationException Error(string message, string code, Dictionary<string, string> data)
         => new(message, code, data);
