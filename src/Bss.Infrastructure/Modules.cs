@@ -9,6 +9,7 @@ public static class Modules
         typeof(Identity.Module),
         typeof(Errors.Module),
         typeof(Jobs.Module),
+        typeof(RateLimiting.Module),
         typeof(Shared.Module),
         typeof(WebHost.Module),
     ];

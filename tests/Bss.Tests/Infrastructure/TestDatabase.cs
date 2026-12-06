@@ -77,6 +77,9 @@ public sealed class TestDatabase
         await command.ExecuteNonQueryAsync();
     }
 
+    /// <summary>A connection string to another database on the same test server (e.g. "postgres").</summary>
+    public string ServerConnectionString(string database) => ConnectionString(database, pooling: false);
+
     private string ConnectionString(string database, bool pooling)
         => new NpgsqlConnectionStringBuilder(_server.ConnectionString)
         {

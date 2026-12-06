@@ -25,5 +25,9 @@ internal class Module
 
         app.UseAuthentication();
         app.UseAuthorization();
+
+        // Rate limits (Infrastructure.RateLimiting): after CORS, so a 429 carries the CORS headers, and after
+        // routing, so the handler's [EnableRateLimiting] policy is known.
+        app.UseRateLimiter();
     }
 }

@@ -13,9 +13,23 @@
     "Dashboard": {
       "Enabled": true,
       "Path": "/JobsDashboard",
+      "DurablePath": "/JobsDashboardDurable",
       "ReadOnly": null,
       "Roles": [ "Admin" ]
     },
+    "Durable": {
+      "Enabled": false,
+      "SchemaName": "hangfire",
+      "WorkerCount": 2,
+      "QueuePollIntervalSeconds": 15
+    },
+    "CronJobs": [
+      {
+        "Name": "DurableHeartbeatJob",
+        "CronExpression": "0 * * * *",
+        "Storage": "Durable"
+      }
+    ],
     "OnDemandJobs": [
       {
         "Name": "RunMigrationsJob",

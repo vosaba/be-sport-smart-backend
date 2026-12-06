@@ -23,7 +23,11 @@ namespace Bss.Tests.Infrastructure;
 ///   rethrows instead (set here too, for runs outside the compose service).
 /// - Startup work (migrations, super admin, caches, engine refresh) runs as Hangfire jobs in the background.
 ///   Here Hangfire triggers nothing; <see cref="InitializeAsync"/> runs the same startup jobs in the same order,
-///   and jobs triggered later by events run inline (<see cref="InlineJobRunner"/>).
+///   and jobs triggered later by events run inline (<see cref="InlineJobRunner"/>). Durable jobs too: by default
+///   <see cref="IDurableJobs"/> runs inline (<see cref="InlineDurableJobs"/>) and no durable recurring job is
+///   registered; <see cref="DurableJobsAppFactory"/> uses the real durable storage and server instead.
+/// - Rate limits are off by default (all test clients share one address); <see cref="RateLimitAppFactory"/> turns
+///   them on.
 /// - Hangfire keeps global static state: one factory per test collection, and collections never run in
 ///   parallel (see AssemblyInfo.cs).
 /// - The Identity cookie is Secure: clients use https://localhost (<see cref="CreateHttpsClient"/>).
@@ -55,6 +59,12 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public InlineJobRunner Jobs => Services.GetRequiredService<InlineJobRunner>();
 
+    /// <summary>Durable jobs run inline (unless <see cref="UseRealDurableJobs"/>).</summary>
+    public InlineDurableJobs DurableJobs => Services.GetRequiredService<InlineDurableJobs>();
+
+    /// <summary>True: the app's own durable job storage, server and recurring jobs (no inline replacement).</summary>
+    protected virtual bool UseRealDurableJobs => false;
+
     public CapturingSendGridClient Email => Services.GetRequiredService<CapturingSendGridClient>();
 
     /// <summary>The app's clock (real time unless a test moves it).</summary>
@@ -83,6 +93,7 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // the test output folder; keep it there.
         builder.UseContentRoot(Directory.GetCurrentDirectory());
 
+        // Later sources win, so a derived factory's ExtraSettings override these defaults.
         builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["BssDal:ConnectionStrings:BssCore"] = Database.CoreConnectionString,
@@ -91,7 +102,8 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["Logging:LogLevel:Default"] = "Warning",
             ["Logging:LogLevel:Bss"] = "Warning",
             ["Logging:LogLevel:Microsoft"] = "Warning",
-        }.Concat(ExtraSettings)));
+            ["RateLimiting:Enabled"] = "false",
+        }).AddInMemoryCollection(ExtraSettings));
 
         builder.ConfigureTestServices(services =>
         {
@@ -101,6 +113,16 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
             services.RemoveAll<IRecurringJobManager>();
             services.AddSingleton<IRecurringJobManager, NoBackgroundJobsRecurringJobManager>();
+
+            services.AddSingleton<InlineDurableJobs>();
+            if (!UseRealDurableJobs)
+            {
+                services.RemoveAll<IDurableJobs>();
+                services.AddSingleton<IDurableJobs>(sp => sp.GetRequiredService<InlineDurableJobs>());
+
+                services.RemoveAll<IDurableRecurringJobManager>();
+                services.AddSingleton<IDurableRecurringJobManager, NoBackgroundJobsRecurringJobManager>();
+            }
 
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
@@ -117,11 +139,27 @@ public class BssAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public async Task InitializeAsync()
     {
         await Database.ResetAsync();
+        await BeforeHostStartAsync();
 
-        // Builds and starts the host (the app's own Program.Main runs it).
-        _ = Server;
+        try
+        {
+            // Builds and starts the host (the app's own Program.Main runs it).
+            _ = Server;
+        }
+        finally
+        {
+            AfterHostBuilt();
+        }
 
         await RunStartupJobsAsync();
+    }
+
+    /// <summary>Runs after the databases are dropped and before the host is built.</summary>
+    protected virtual Task BeforeHostStartAsync() => Task.CompletedTask;
+
+    /// <summary>Runs right after the host is built and started (also when that failed).</summary>
+    protected virtual void AfterHostBuilt()
+    {
     }
 
     /// <summary>
