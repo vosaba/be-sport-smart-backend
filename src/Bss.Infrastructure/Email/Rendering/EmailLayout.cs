@@ -12,7 +12,7 @@ namespace Bss.Infrastructure.Email.Rendering;
 /// - Account (password reset): the template's footer note (no unsubscribe).
 /// Table-based, inline styles only, no web fonts and no images; 560 px wide at most, one column on a phone.
 /// </summary>
-internal static class EmailLayout
+internal static partial class EmailLayout
 {
     public const string BrandName = "Be Sport Smart";
 
@@ -50,7 +50,7 @@ internal static class EmailLayout
     {
         var text = new StringBuilder()
             .Append(BrandName.ToUpperInvariant()).Append("\n\n")
-            .Append(body.TrimEnd()).Append("\n\n")
+            .Append(ExtraBlankLines().Replace(body.Trim(), "\n\n")).Append("\n\n")
             .Append("--\n");
 
         if (template.Category.IsParentNotification())
@@ -107,4 +107,7 @@ internal static class EmailLayout
     }
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\n[ \t]*\n(?:[ \t]*\n)+")]
+    private static partial System.Text.RegularExpressions.Regex ExtraBlankLines();
 }
