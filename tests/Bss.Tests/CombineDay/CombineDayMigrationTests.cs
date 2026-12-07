@@ -8,8 +8,9 @@ namespace Bss.Tests.CombineDay;
 /// <summary>
 /// The core migrations of Combine Day on their own database on db-test. AddCombineDay (G5-C5) only creates the two
 /// Combine Day tables and their indexes (the ticket's athlete FK sets null, the one-open-ticket index is partial), and
-/// Down removes exactly those. AddCombineDayStaffTimes (G5-C6, the last one, after G6-C5's AddAthleteShareLinks) only adds two nullable timestamps to the
-/// tickets (when staff first confirmed, when they last moved), for the staff page's history.
+/// Down removes exactly those. AddCombineDayStaffTimes (G5-C6, after G6-C5's AddAthleteShareLinks) only adds two nullable timestamps to the
+/// tickets (when staff first confirmed, when they last moved), for the staff page's history. AddCombineDayResultsMeasuredOn
+/// (G5-C7, the last one) only adds the nullable date the coach measured a ticket's results on.
 /// </summary>
 public class CombineDayMigrationTests
 {
@@ -17,6 +18,7 @@ public class CombineDayMigrationTests
     private const string AddCombineDay = "20261206102408_AddCombineDay";
     private const string AddAthleteShareLinks = "20261206103911_AddAthleteShareLinks";
     private const string AddCombineDayStaffTimes = "20261206110539_AddCombineDayStaffTimes";
+    private const string AddCombineDayResultsMeasuredOn = "20261207155100_AddCombineDayResultsMeasuredOn";
 
     [Fact]
     public async Task AddCombineDay_only_creates_the_combine_day_tables_and_their_indexes()
@@ -52,7 +54,7 @@ public class CombineDayMigrationTests
     }
 
     [Fact]
-    public async Task AddCombineDayStaffTimes_is_the_last_and_only_adds_two_nullable_ticket_timestamps()
+    public async Task AddCombineDayStaffTimes_only_adds_two_nullable_ticket_timestamps()
     {
         var database = new TestDatabase("combine_day_staff_migration");
         await database.ResetAsync();
@@ -62,7 +64,7 @@ public class CombineDayMigrationTests
         var migrator = context.GetService<IMigrator>();
 
         await migrator.MigrateAsync();
-        (await context.Database.GetAppliedMigrationsAsync()).Last().ShouldBe(AddCombineDayStaffTimes);
+        (await context.Database.GetAppliedMigrationsAsync()).ShouldContain(AddCombineDayStaffTimes);
 
         var statements = Statements(migrator.GenerateScript(AddAthleteShareLinks, AddCombineDayStaffTimes));
         statements.Count.ShouldBe(3, string.Join("\n", statements));
@@ -74,6 +76,32 @@ public class CombineDayMigrationTests
         down.Where(x => !x.StartsWith("DELETE FROM", StringComparison.Ordinal)).ShouldBe([
             "ALTER TABLE \"CombineDayTickets\" DROP COLUMN \"ConfirmedAt\"",
             "ALTER TABLE \"CombineDayTickets\" DROP COLUMN \"MovedAt\"",
+        ]);
+
+        await database.ResetAsync();
+    }
+
+    [Fact]
+    public async Task AddCombineDayResultsMeasuredOn_is_the_last_and_only_adds_the_nullable_results_day()
+    {
+        var database = new TestDatabase("combine_day_results_migration");
+        await database.ResetAsync();
+        await using var context = new Bss.Dal.CoreDbContext(new DbContextOptionsBuilder<Bss.Dal.CoreDbContext>()
+            .UseNpgsql(database.CoreConnectionString, x => x.MigrationsAssembly("Bss.Dal.Migrations"))
+            .Options);
+        var migrator = context.GetService<IMigrator>();
+
+        await migrator.MigrateAsync();
+        (await context.Database.GetAppliedMigrationsAsync()).Last().ShouldBe(AddCombineDayResultsMeasuredOn);
+
+        var statements = Statements(migrator.GenerateScript(AddCombineDayStaffTimes, AddCombineDayResultsMeasuredOn));
+        statements.Count.ShouldBe(2, string.Join("\n", statements));
+        statements[0].ShouldBe("""ALTER TABLE "CombineDayTickets" ADD "ResultsMeasuredOn" date""");
+        statements[1].ShouldStartWith("""INSERT INTO "__EFMigrationsHistory" """);
+
+        var down = Statements(migrator.GenerateScript(AddCombineDayResultsMeasuredOn, AddCombineDayStaffTimes));
+        down.Where(x => !x.StartsWith("DELETE FROM", StringComparison.Ordinal)).ShouldBe([
+            "ALTER TABLE \"CombineDayTickets\" DROP COLUMN \"ResultsMeasuredOn\"",
         ]);
 
         await database.ResetAsync();

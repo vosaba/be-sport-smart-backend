@@ -16,7 +16,7 @@ namespace Bss.Tests.Infrastructure;
 /// Email/Drafts into <see cref="AppTemplates"/> (G6-C1: <c>password-reset</c>, in Bss.Identity; G5-C3:
 /// <c>measure-again</c>, in Bss.Notifications; G5-C5: <c>combine-day-requested</c>, <c>staff-combine-day-new</c> and
 /// <c>staff-combine-day-changed</c>, in Bss.CombineDay; G5-C6: <c>combine-day-confirmed</c>, <c>-moved</c>, <c>-cancelled</c>
-/// and <c>-reminder</c>, in Bss.CombineDay).
+/// and <c>-reminder</c>, in Bss.CombineDay; G5-C7: <c>combine-day-results</c>, in Bss.CombineDay). No draft is left.
 /// </summary>
 public static class EmailTestTemplates
 {
@@ -27,7 +27,6 @@ public static class EmailTestTemplates
     /// <summary>The drafts still in the tests, and their categories (names as the G5 and G6 scopes give them).</summary>
     public static readonly IReadOnlyDictionary<string, EmailCategory> Drafts = new Dictionary<string, EmailCategory>
     {
-        ["combine-day-results"] = EmailCategory.CombineDay,
     };
 
     /// <summary>Designed emails the app registers itself (their modules own the files).</summary>
@@ -42,6 +41,7 @@ public static class EmailTestTemplates
         [CombineDayTicketEmails.MovedTemplate] = EmailCategory.CombineDay,
         [CombineDayTicketEmails.CancelledTemplate] = EmailCategory.CombineDay,
         [CombineDayTicketEmails.ReminderTemplate] = EmailCategory.CombineDay,
+        [CombineDayResultsEmail.TemplateName] = EmailCategory.CombineDay,
     };
 
     /// <summary>Every designed email: the drafts and the app's own.</summary>
@@ -76,6 +76,7 @@ public static class EmailTestTemplates
         services.AddStaffCombineDayNewTemplate();
         services.AddStaffCombineDayChangedTemplate();
         services.AddCombineDayTicketTemplates();
+        services.AddCombineDayResultsTemplate();
     }
 }
 

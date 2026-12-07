@@ -58,6 +58,7 @@ public class EmailPreviewTests
             .Set("athleteName", "Mia")
             .Set("athleteId", MiaId.ToString())
             .Set("measuredOn", "Sat 13 Mar")
+            .Set("possessive", "her")
             .Set("results", EmailBlocks.Rows([
                 new("Shuttle run", "11.8 sec"),
                 new("Throw speed", "14.2 m/s"),

@@ -206,8 +206,9 @@ public class CombineDayStaffAppFactory() : CombineDayAppFactory("combine_day_sta
     public const string StaffContacted = "combineDay/staffMarkCombineDayContacted";
     public const string StaffConfirm = "combineDay/staffConfirmCombineDayTickets";
     public const string StaffCancel = "combineDay/staffCancelCombineDayTickets";
+    public const string StaffResults = "combineDay/staffSaveCombineDayResults";
 
-    public static readonly string[] StaffRoutes = [StaffList, StaffGet, StaffContacted, StaffConfirm, StaffCancel];
+    public static readonly string[] StaffRoutes = [StaffList, StaffGet, StaffContacted, StaffConfirm, StaffCancel, StaffResults];
 
     /// <summary>
     /// A staff account as the dev seed makes it: Admin only (the User role removed), signed in again so the cookie
