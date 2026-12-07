@@ -21,6 +21,7 @@ public sealed class CombineDayStaffQueries(
     ICombineDayDbContext db,
     IAthletesDbContext athletesDb,
     IUserDirectory users,
+    CombineDayResults results,
     IOptions<CombineDayConfiguration> options,
     TimeProvider timeProvider)
 {
@@ -106,8 +107,9 @@ public sealed class CombineDayStaffQueries(
             });
 
         var emails = await users.GetEmailsAsync(requests.Select(x => x.ParentUserId).Distinct().ToList(), ct);
+        var ticketResults = await results.ForTicketsAsync(requests.SelectMany(x => x.Tickets), ct);
         return requests
-            .Select(x => StaffCombineDayRequestDto.From(x, emails.GetValueOrDefault(x.ParentUserId), athletes, now))
+            .Select(x => StaffCombineDayRequestDto.From(x, emails.GetValueOrDefault(x.ParentUserId), athletes, ticketResults, now))
             .ToArray();
     }
 

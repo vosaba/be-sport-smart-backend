@@ -2,6 +2,7 @@ using Bss.CombineDay.Configuration;
 using Bss.CombineDay.Data;
 using Bss.CombineDay.Dto;
 using Bss.CombineDay.Models;
+using Bss.CombineDay.Services;
 using Bss.Infrastructure.Identity.Abstractions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
@@ -11,12 +12,14 @@ namespace Bss.CombineDay.Commands.GetCombineDayRequests;
 
 /// <summary>
 /// The signed-in parent's Combine Day requests with their tickets, newest first: the last 12 months, plus any older
-/// one with an open ticket. Never the staff note. G5-C8 derives each athlete's Combine Day status from it.
+/// one with an open ticket. Never the staff note. G5-C8 derives each athlete's Combine Day status from it. A Completed
+/// ticket carries its coach results (G5-C7; "Mia's results are in"); other tickets carry none.
 /// </summary>
 [Authorize(Roles = "User")]
 public class GetCombineDayRequestsHandler(
     ICombineDayDbContext db,
     IUserContext userContext,
+    CombineDayResults results,
     IOptions<CombineDayConfiguration> options,
     TimeProvider timeProvider)
 {
@@ -36,6 +39,7 @@ public class GetCombineDayRequestsHandler(
             .OrderByDescending(x => x.CreatedAt)
             .ToListAsync();
 
-        return new GetCombineDayRequestsResponse { Requests = requests.Select(CombineDayRequestDto.From).ToArray() };
+        var ticketResults = await results.ForParentAsync(requests, CancellationToken.None);
+        return new GetCombineDayRequestsResponse { Requests = requests.Select(x => CombineDayRequestDto.From(x, ticketResults)).ToArray() };
     }
 }

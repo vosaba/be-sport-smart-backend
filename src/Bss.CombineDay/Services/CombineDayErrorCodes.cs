@@ -83,12 +83,18 @@ public static class CombineDayErrorCodes
     /// (<see cref="MeasuredOnInvalidReasons"/>), and earliest / latest (YYYY-MM-DD) or measuredOn (the ticket's day).
     /// </summary>
     public const string MeasuredOnInvalid = "CombineDayMeasuredOnInvalid";
+
+    /// <summary>
+    /// Results (G5-C7): another save completed the same ticket at the same moment, so nothing of this one was kept;
+    /// reload and save again (it is then a correction). errorData: ticketId.
+    /// </summary>
+    public const string ResultsChanged = "CombineDayResultsChanged";
 }
 
 /// <summary><c>errorData.reason</c> of <see cref="CombineDayErrorCodes.ResultsInvalid"/>.</summary>
 public static class ResultsInvalidReasons
 {
-    /// <summary>No result, or more than there are facility measures. errorData: min, max.</summary>
+    /// <summary>No result, or more than there are facility measures. errorData: min, max, measures.</summary>
     public const string Count = "Count";
 
     /// <summary>A measure appears twice. errorData: index, measure.</summary>
@@ -113,7 +119,7 @@ public static class ResultsInvalidReasons
 /// <summary><c>errorData.reason</c> of <see cref="CombineDayErrorCodes.MeasuredOnInvalid"/>.</summary>
 public static class MeasuredOnInvalidReasons
 {
-    /// <summary>Not YYYY-MM-DD. </summary>
+    /// <summary>Not YYYY-MM-DD (or not given while the ticket has no date).</summary>
     public const string Format = "Format";
 
     /// <summary>After today in the place's time zone. errorData: latest.</summary>

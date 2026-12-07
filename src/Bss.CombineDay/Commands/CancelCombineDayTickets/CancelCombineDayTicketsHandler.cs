@@ -13,7 +13,7 @@ namespace Bss.CombineDay.Commands.CancelCombineDayTickets;
 /// another parent's request or a ticket outside it → 404.
 /// </summary>
 [Authorize(Roles = "User")]
-public class CancelCombineDayTicketsHandler(CombineDayParentChanges changes, IUserContext userContext)
+public class CancelCombineDayTicketsHandler(CombineDayParentChanges changes, CombineDayResults results, IUserContext userContext)
 {
     [ProducesResponseType(typeof(OperationErrorResult), 400)]
     [ProducesResponseType(404)]
@@ -21,6 +21,6 @@ public class CancelCombineDayTicketsHandler(CombineDayParentChanges changes, IUs
     {
         var changed = await changes.CancelAsync(
             userContext.UserId, request.RequestId, request.TicketIds, request.Reason, CancellationToken.None);
-        return CombineDayRequestDto.From(changed);
+        return CombineDayRequestDto.From(changed, await results.ForParentAsync([changed], CancellationToken.None));
     }
 }

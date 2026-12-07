@@ -14,7 +14,7 @@ namespace Bss.CombineDay.Commands.AskCombineDayReschedule;
 /// <c>CombineDayTooLate</c> (400); another parent's request or a ticket outside it → 404.
 /// </summary>
 [Authorize(Roles = "User")]
-public class AskCombineDayRescheduleHandler(CombineDayParentChanges changes, IUserContext userContext)
+public class AskCombineDayRescheduleHandler(CombineDayParentChanges changes, CombineDayResults results, IUserContext userContext)
 {
     [ProducesResponseType(typeof(OperationErrorResult), 400)]
     [ProducesResponseType(404)]
@@ -22,6 +22,6 @@ public class AskCombineDayRescheduleHandler(CombineDayParentChanges changes, IUs
     {
         var changed = await changes.AskToMoveAsync(
             userContext.UserId, request.RequestId, request.TicketIds, request.PreferredDays, CancellationToken.None);
-        return CombineDayRequestDto.From(changed);
+        return CombineDayRequestDto.From(changed, await results.ForParentAsync([changed], CancellationToken.None));
     }
 }

@@ -16,7 +16,8 @@ namespace Bss.CombineDay;
 /// account data, and Mia's seed request. The tables live in CoreDbContext (Bss.Dal registers ICombineDayDbContext as the
 /// same scoped instance). G5-C6, the staff side (Admin): the Staff* commands (list with counts, one request, mark
 /// contacted, confirm or move, cancel), the parent emails confirmed, moved, cancelled and reminder, and
-/// <see cref="CombineDayReminderJob"/> (durable, hourly).
+/// <see cref="CombineDayReminderJob"/> (durable, hourly). G5-C7, coach results: StaffSaveCombineDayResults (values through
+/// B2's coach writer), each ticket's results in the staff and parent views, and "results are in" (in-app and email).
 /// </summary>
 public class Module
 {
@@ -28,6 +29,8 @@ public class Module
         services.AddScoped<CombineDayParentChanges>();
         services.AddScoped<CombineDayStaffChanges>();
         services.AddScoped<CombineDayStaffQueries>();
+        services.AddScoped<CombineDayResults>();
+        services.AddScoped<CombineDayResultsChanges>();
         services.AddScoped<CombineDayReminderJob>();
         services.AddScoped<IAthleteDeletionGuard, CombineDayDeletionGuard>();
         services.AddScoped<IAccountDataContributor, CombineDayAccountDataContributor>();
@@ -40,6 +43,7 @@ public class Module
         services.AddStaffCombineDayNewEmail();
         services.AddStaffCombineDayChangedEmail();
         services.AddCombineDayTicketEmails();
+        services.AddCombineDayResultsEmail();
 
         services.AddCommands<Module>(nameof(CombineDay));
     }

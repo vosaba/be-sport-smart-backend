@@ -244,6 +244,9 @@ namespace Bss.Dal.Migrations.Migrations.Core
                     b.Property<Guid?>("ResultsEnteredBy")
                         .HasColumnType("uuid");
 
+                    b.Property<DateOnly?>("ResultsMeasuredOn")
+                        .HasColumnType("date");
+
                     b.Property<DateOnly?>("ScheduledOn")
                         .HasColumnType("date");
 

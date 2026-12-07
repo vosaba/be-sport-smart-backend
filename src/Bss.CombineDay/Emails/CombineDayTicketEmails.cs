@@ -127,12 +127,15 @@ public sealed record CombineDayReminderEmailData(Guid[] TicketIds, DateOnly Sche
 /// <summary>Why a Combine Day ticket email was not sent: its tickets are no longer what the email announces.</summary>
 public static class CombineDayTicketSkipReasons
 {
-    /// <summary>Every ticket of the email was cancelled, moved to another date or completed before it went out.</summary>
+    /// <summary>
+    /// Every ticket of the email was cancelled, moved to another date or completed before it went out (or, for "results
+    /// are in", is not Completed).
+    /// </summary>
     public const string TicketChanged = "TicketChanged";
 }
 
 /// <summary>What a ticket email shows of an athlete.</summary>
-internal sealed record TicketAthlete(Guid Id, string Name, int BirthYear, int BirthMonth, string Colour);
+internal sealed record TicketAthlete(Guid Id, string Name, int BirthYear, int BirthMonth, string Colour, string Gender);
 
 /// <summary>A ticket of the parent's with its athlete (null once deleted).</summary>
 internal sealed record ParentTicket(CombineDayTicket Ticket, TicketAthlete? Athlete);
@@ -162,7 +165,7 @@ internal static class ParentTickets
         var found = await athletes.Athletes
             .AsNoTracking()
             .Where(x => athleteIds.Contains(x.Id) && x.ParentUserId == parentUserId)
-            .Select(x => new TicketAthlete(x.Id, x.Name, x.BirthYear, x.BirthMonth, x.Colour))
+            .Select(x => new TicketAthlete(x.Id, x.Name, x.BirthYear, x.BirthMonth, x.Colour, x.Gender))
             .ToDictionaryAsync(x => x.Id, ct);
 
         return tickets
